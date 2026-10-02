@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OneLink | 일회용 보안 링크</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="logo">
+            <span class="logo-icon">🔐</span>
+            <span>OneLink</span>
+        </div>
+
+        <nav>
+            <a href="#create">보안 링크 생성</a>
+            <a href="#about">서비스 소개</a>
+        </nav>
+    </header>
+
+
+    <main>
+
+        <!-- 메인 영역 -->
+        <section class="hero">
+            <div class="hero-content">
+
+                <span class="badge">SECURE · ONE-TIME · LINK</span>
+
+                <h1>
+                    민감한 정보를<br>
+                    <strong>안전하게 공유하세요.</strong>
+                </h1>
+
+                <p>
+                    비밀번호, 인증키, 중요 파일을 일회용 보안 링크로
+                    안전하게 공유할 수 있습니다.
+                </p>
+
+                <button class="primary-button" onclick="goToCreate()">
+                    보안 링크 만들기
+                </button>
+
+            </div>
+
+            <div class="security-card">
+                <div class="card-icon">🔒</div>
+                <h3>One-Time Access</h3>
+                <p>한 번 열람하면 링크가 폐기됩니다.</p>
+
+                <div class="security-item">
+                    <span>🔐</span>
+                    <span>암호화</span>
+                </div>
+
+                <div class="security-item">
+                    <span>⏱️</span>
+                    <span>자동 만료</span>
+                </div>
+
+                <div class="security-item">
+                    <span>🗑️</span>
+                    <span>자동 삭제</span>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- 링크 생성 영역 -->
+        <section id="create" class="create-section">
+
+            <div class="section-title">
+                <span class="badge">CREATE SECURE LINK</span>
+
+                <h2>보안 링크 만들기</h2>
+
+                <p>
+                    공유할 정보와 링크의 열람 조건을 설정하세요.
+                </p>
+            </div>
+
+
+            <div class="form-card">
+
+                <label for="secret">
+                    공유할 정보
+                </label>
+
+                <textarea
+                    id="secret"
+                    placeholder="비밀번호, 인증키 등의 민감한 정보를 입력하세요."
+                ></textarea>
+
+
+                <label for="file">
+                    파일 첨부
+                </label>
+
+                <div class="file-box">
+                    <input type="file" id="file">
+                    <p>중요한 파일을 선택하세요.</p>
+                </div>
+
+
+                <label>
+                    열람 조건
+                </label>
+
+                <div class="option-group">
+
+                    <label class="option">
+                        <input
+                            type="radio"
+                            name="expire"
+                            value="once"
+                            checked
+                        >
+                        <div>
+                            <strong>1회 열람</strong>
+                            <span>한 번 열람하면 자동 폐기</span>
+                        </div>
+                    </label>
+
+
+                    <label class="option">
+                        <input
+                            type="radio"
+                            name="expire"
+                            value="time"
+                        >
+                        <div>
+                            <strong>시간 만료</strong>
+                            <span>설정한 시간이 지나면 자동 폐기</span>
+                        </div>
+                    </label>
+
+                </div>
+
+
+                <button
+                    class="primary-button full"
+                    onclick="createLink()"
+                >
+                    🔐 보안 링크 생성
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- 서비스 소개 -->
+        <section id="about" class="about-section">
+
+            <div class="section-title">
+                <span class="badge">WHY ONELINK?</span>
+
+                <h2>민감정보를 남기지 않는 공유</h2>
+
+                <p>
+                    OneLink는 민감한 정보의 불필요한 잔존을 최소화하는
+                    일회용 보안 링크 서비스입니다.
+                </p>
+            </div>
+
+
+            <div class="features">
+
+                <div class="feature-card">
+                    <div>🔐</div>
+                    <h3>암호화</h3>
+                    <p>
+                        민감한 데이터를 안전하게 보호합니다.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div>🎯</div>
+                    <h3>접근 제어</h3>
+                    <p>
+                        생성된 링크를 통해서만 정보에 접근할 수 있습니다.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div>🗑️</div>
+                    <h3>자동 삭제</h3>
+                    <p>
+                        열람 완료 또는 만료 이후 데이터를 삭제합니다.
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <footer>
+        <p>© 2026 OneLink · Secure One-Time Link Sharing Service</p>
+    </footer>
+
+
+    <script src="script.js"></script>
+
+</body>
+</html>
