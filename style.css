@@ -1,3 +1,13 @@
+/* ==================================================
+   OneLink
+   Main Stylesheet
+   ================================================== */
+
+
+/* ==================================================
+   1. Reset
+   ================================================== */
+
 * {
     margin: 0;
     padding: 0;
@@ -13,80 +23,37 @@ body {
         -apple-system,
         BlinkMacSystemFont,
         "Segoe UI",
+        Roboto,
+        "Noto Sans KR",
         sans-serif;
 
     background: #f7f9fc;
     color: #172033;
+
     line-height: 1.6;
 }
 
 
-/* =========================
-   Header
-========================= */
+/* ==================================================
+   2. Common
+   ================================================== */
 
-.header {
-    height: 72px;
-
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    padding: 0 8%;
-
-    background: rgba(255, 255, 255, 0.9);
-
-    border-bottom: 1px solid #e8ebf0;
-
-    position: sticky;
-    top: 0;
-    z-index: 100;
+button,
+input,
+textarea {
+    font-family: inherit;
 }
 
-.logo {
-    display: flex;
-    align-items: center;
-
-    gap: 10px;
-
-    font-size: 22px;
-    font-weight: 800;
+button {
+    cursor: pointer;
 }
-
-.logo-icon {
-    font-size: 25px;
-}
-
-.header nav {
-    display: flex;
-    gap: 30px;
-}
-
-.header nav a {
-    color: #566074;
-    text-decoration: none;
-
-    font-size: 14px;
-    font-weight: 600;
-
-    transition: 0.2s;
-}
-
-.header nav a:hover {
-    color: #2563eb;
-}
-
-
-/* =========================
-   Common
-========================= */
 
 .badge {
     display: inline-block;
 
     padding: 6px 12px;
 
-    border-radius: 20px;
+    border-radius: 999px;
 
     background: #eaf1ff;
     color: #2563eb;
@@ -97,44 +64,151 @@ body {
     letter-spacing: 0.5px;
 }
 
-.section-title {
-    text-align: center;
-    margin-bottom: 45px;
+.primary-button {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 14px 24px;
+
+    border: none;
+    border-radius: 10px;
+
+    background: #2563eb;
+    color: #ffffff;
+
+    font-size: 15px;
+    font-weight: 700;
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
-.section-title h2 {
-    margin-top: 14px;
+.primary-button:hover {
+    background: #1d4ed8;
 
-    font-size: 36px;
-    line-height: 1.25;
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 8px 20px rgba(37, 99, 235, 0.2);
 }
 
-.section-title p {
-    margin-top: 12px;
+.primary-button:active {
+    transform: translateY(0);
+}
 
-    color: #697386;
+.primary-button:disabled {
+    background: #9ca3af;
+
+    cursor: not-allowed;
+
+    transform: none;
+
+    box-shadow: none;
+}
+
+.full {
+    width: 100%;
 }
 
 
-/* =========================
-   Hero
-========================= */
+/* ==================================================
+   3. Header
+   ================================================== */
+
+.header {
+    position: sticky;
+
+    top: 0;
+
+    z-index: 100;
+
+    height: 72px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding: 0 8%;
+
+    background: rgba(255, 255, 255, 0.92);
+
+    border-bottom: 1px solid #e8ebf0;
+
+    backdrop-filter: blur(12px);
+}
+
+.logo {
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    color: #172033;
+
+    font-size: 22px;
+
+    font-weight: 800;
+
+    text-decoration: none;
+}
+
+.logo-icon {
+    font-size: 25px;
+}
+
+.header nav {
+    display: flex;
+
+    align-items: center;
+
+    gap: 30px;
+}
+
+.header nav a {
+    color: #566074;
+
+    text-decoration: none;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    transition: color 0.2s ease;
+}
+
+.header nav a:hover {
+    color: #2563eb;
+}
+
+
+/* ==================================================
+   4. Hero
+   ================================================== */
 
 .hero {
     min-height: 650px;
 
-    padding: 100px 10%;
-
     display: flex;
+
     align-items: center;
+
     justify-content: space-between;
 
     gap: 80px;
 
+    padding: 100px 10%;
+
     background:
         radial-gradient(
-            circle at 20% 20%,
-            #edf4ff,
+            circle at 15% 20%,
+            #eaf2ff 0%,
             transparent 40%
         ),
         #f7f9fc;
@@ -147,7 +221,10 @@ body {
 .hero h1 {
     margin-top: 20px;
 
+    color: #172033;
+
     font-size: 58px;
+
     line-height: 1.15;
 
     letter-spacing: -2px;
@@ -157,52 +234,33 @@ body {
     color: #2563eb;
 }
 
-.hero-content p {
-    margin-top: 25px;
-
+.hero-content > p {
     max-width: 550px;
+
+    margin-top: 25px;
 
     color: #657084;
 
     font-size: 18px;
 }
 
-.primary-button {
+.hero .primary-button {
     margin-top: 32px;
-
-    padding: 15px 25px;
-
-    border: none;
-    border-radius: 10px;
-
-    background: #2563eb;
-    color: white;
-
-    font-size: 15px;
-    font-weight: 700;
-
-    cursor: pointer;
-
-    transition: 0.2s;
-}
-
-.primary-button:hover {
-    background: #1d4ed8;
-
-    transform: translateY(-2px);
 }
 
 
-/* =========================
-   Security Card
-========================= */
+/* ==================================================
+   5. Security Card
+   ================================================== */
 
 .security-card {
     width: 350px;
 
+    flex-shrink: 0;
+
     padding: 35px;
 
-    background: white;
+    background: #ffffff;
 
     border: 1px solid #e5e9f0;
 
@@ -217,7 +275,9 @@ body {
     height: 60px;
 
     display: flex;
+
     align-items: center;
+
     justify-content: center;
 
     background: #eaf1ff;
@@ -237,43 +297,89 @@ body {
     margin-top: 8px;
 
     color: #727c8f;
+
+    font-size: 14px;
 }
 
 .security-item {
-    margin-top: 18px;
-
-    padding: 13px;
-
     display: flex;
+
     align-items: center;
 
     gap: 12px;
 
-    border-radius: 10px;
+    margin-top: 18px;
+
+    padding: 13px;
 
     background: #f7f9fc;
 
+    border-radius: 10px;
+
+    color: #303a4c;
+
     font-size: 14px;
+
     font-weight: 600;
 }
 
 
-/* =========================
-   Create Section
-========================= */
+/* ==================================================
+   6. Section Title
+   ================================================== */
+
+.section-title {
+    margin-bottom: 45px;
+
+    text-align: center;
+}
+
+.section-title h2 {
+    margin-top: 14px;
+
+    color: #172033;
+
+    font-size: 36px;
+
+    line-height: 1.25;
+
+    letter-spacing: -1px;
+}
+
+.section-title p {
+    margin-top: 12px;
+
+    color: #697386;
+
+    font-size: 15px;
+}
+
+
+/* ==================================================
+   7. Create Section
+   ================================================== */
 
 .create-section {
     padding: 100px 20px;
 
-    background: white;
+    background: #ffffff;
 }
 
+
+/* ==================================================
+   8. Form Card
+   ================================================== */
+
 .form-card {
+    width: 100%;
+
     max-width: 700px;
 
-    margin: auto;
+    margin: 0 auto;
 
     padding: 40px;
+
+    background: #ffffff;
 
     border: 1px solid #e5e9f0;
 
@@ -286,10 +392,14 @@ body {
 .form-card > label {
     display: block;
 
-    margin-bottom: 10px;
     margin-top: 25px;
 
+    margin-bottom: 10px;
+
+    color: #303a4c;
+
     font-size: 14px;
+
     font-weight: 700;
 }
 
@@ -297,23 +407,39 @@ body {
     margin-top: 0;
 }
 
+
+/* ==================================================
+   9. Textarea
+   ================================================== */
+
 textarea {
     width: 100%;
+
     min-height: 150px;
 
     padding: 15px;
 
     resize: vertical;
 
+    background: #ffffff;
+
     border: 1px solid #dce1e9;
+
     border-radius: 10px;
 
     outline: none;
 
-    font-family: inherit;
+    color: #172033;
+
     font-size: 14px;
 
-    transition: 0.2s;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+textarea::placeholder {
+    color: #a0a8b5;
 }
 
 textarea:focus {
@@ -324,24 +450,38 @@ textarea:focus {
 }
 
 
-/* =========================
-   File Upload
-========================= */
+/* ==================================================
+   10. File Upload
+   ================================================== */
 
 .file-box {
     padding: 25px;
 
     text-align: center;
 
+    background: #fafbfc;
+
     border: 2px dashed #d8dee8;
 
     border-radius: 12px;
 
-    background: #fafbfc;
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease;
+}
+
+.file-box:hover {
+    border-color: #2563eb;
+
+    background: #f8faff;
 }
 
 .file-box input {
     max-width: 100%;
+
+    color: #566074;
+
+    font-size: 13px;
 }
 
 .file-box p {
@@ -353,25 +493,28 @@ textarea:focus {
 }
 
 
-/* =========================
-   Options
-========================= */
+/* ==================================================
+   11. Expiration Options
+   ================================================== */
 
 .option-group {
     display: grid;
 
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, 1fr);
 
     gap: 15px;
 }
 
 .option {
-    padding: 18px;
-
     display: flex;
+
     align-items: flex-start;
 
     gap: 12px;
+
+    padding: 18px;
+
+    background: #ffffff;
 
     border: 1px solid #dfe4ec;
 
@@ -379,21 +522,27 @@ textarea:focus {
 
     cursor: pointer;
 
-    transition: 0.2s;
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease;
 }
 
 .option:hover {
-    border-color: #2563eb;
-
     background: #f8faff;
+
+    border-color: #2563eb;
 }
 
 .option input {
     margin-top: 5px;
+
+    accent-color: #2563eb;
 }
 
 .option strong {
     display: block;
+
+    color: #303a4c;
 
     font-size: 14px;
 }
@@ -409,32 +558,24 @@ textarea:focus {
 }
 
 
-/* =========================
-   Button
-========================= */
-
-.full {
-    width: 100%;
-}
-
-
-/* =========================
-   About
-========================= */
+/* ==================================================
+   12. About Section
+   ================================================== */
 
 .about-section {
     padding: 100px 10%;
+
+    background: #f7f9fc;
 }
 
 .features {
     max-width: 1100px;
 
-    margin: auto;
+    margin: 0 auto;
 
     display: grid;
 
-    grid-template-columns:
-        repeat(3, 1fr);
+    grid-template-columns: repeat(3, 1fr);
 
     gap: 25px;
 }
@@ -442,13 +583,24 @@ textarea:focus {
 .feature-card {
     padding: 35px;
 
-    background: white;
+    background: #ffffff;
 
     border: 1px solid #e5e9f0;
 
     border-radius: 16px;
 
     text-align: center;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-4px);
+
+    box-shadow:
+        0 12px 30px rgba(30, 50, 90, 0.08);
 }
 
 .feature-card > div {
@@ -457,6 +609,10 @@ textarea:focus {
 
 .feature-card h3 {
     margin-top: 15px;
+
+    color: #303a4c;
+
+    font-size: 18px;
 }
 
 .feature-card p {
@@ -468,26 +624,255 @@ textarea:focus {
 }
 
 
-/* =========================
-   Footer
-========================= */
+/* ==================================================
+   13. View Page
+   ================================================== */
 
-footer {
-    padding: 30px;
+.view-page {
+    min-height: calc(100vh - 72px);
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 60px 20px;
+
+    background:
+        radial-gradient(
+            circle at 50% 20%,
+            #eaf2ff 0%,
+            transparent 45%
+        ),
+        #f7f9fc;
+}
+
+.view-card {
+    width: 100%;
+
+    max-width: 550px;
+
+    padding: 45px;
+
+    background: #ffffff;
+
+    border: 1px solid #e5e9f0;
+
+    border-radius: 20px;
 
     text-align: center;
 
-    background: #111827;
+    box-shadow:
+        0 20px 50px rgba(30, 50, 90, 0.1);
+}
 
-    color: #9ca3af;
+.view-icon {
+    width: 70px;
+    height: 70px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    margin: 0 auto 20px;
+
+    background: #eaf1ff;
+
+    border-radius: 20px;
+
+    font-size: 32px;
+}
+
+.view-card h1 {
+    margin-top: 18px;
+
+    color: #172033;
+
+    font-size: 36px;
+
+    line-height: 1.25;
+
+    letter-spacing: -1px;
+}
+
+.view-description {
+    margin-top: 15px;
+
+    color: #697386;
+
+    font-size: 15px;
+}
+
+
+/* ==================================================
+   14. Warning Box
+   ================================================== */
+
+.warning-box {
+    margin-top: 30px;
+
+    padding: 18px;
+
+    background: #fff8e6;
+
+    border: 1px solid #f3e5bc;
+
+    border-radius: 12px;
+
+    text-align: left;
+}
+
+.warning-box strong {
+    color: #594c35;
+
+    font-size: 14px;
+}
+
+.warning-box p {
+    margin-top: 5px;
+
+    color: #6f6250;
+
+    font-size: 13px;
+}
+
+
+/* ==================================================
+   15. Link Information
+   ================================================== */
+
+.link-info {
+    display: grid;
+
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 12px;
+
+    margin-top: 25px;
+}
+
+.link-info div {
+    padding: 15px;
+
+    background: #f7f9fc;
+
+    border-radius: 10px;
+}
+
+.link-info span {
+    display: block;
+
+    color: #7b8493;
+
+    font-size: 12px;
+}
+
+.link-info strong {
+    display: block;
+
+    margin-top: 5px;
+
+    color: #303a4c;
+
+    font-size: 14px;
+}
+
+
+/* ==================================================
+   16. Security Notice
+   ================================================== */
+
+.security-notice {
+    margin-top: 20px;
+
+    color: #9aa2af;
+
+    font-size: 11px;
+}
+
+
+/* ==================================================
+   17. Secret Result
+   ================================================== */
+
+.secret-result {
+    margin-top: 25px;
+
+    padding-top: 25px;
+
+    border-top: 1px solid #e5e9f0;
+}
+
+.secret-icon {
+    font-size: 30px;
+}
+
+.secret-result h2 {
+    margin-top: 10px;
+
+    color: #172033;
+}
+
+.secret-result p {
+    margin-top: 5px;
+
+    color: #697386;
+
+    font-size: 14px;
+}
+
+.demo-secret {
+    margin-top: 20px;
+
+    padding: 18px;
+
+    background: #f1f5ff;
+
+    border-radius: 10px;
+
+    color: #2563eb;
+
+    font-weight: 700;
+}
+
+.delete-notice {
+    margin-top: 15px;
+
+    padding: 12px;
+
+    background: #f7f9fc;
+
+    border-radius: 8px;
+
+    color: #697386;
 
     font-size: 12px;
 }
 
 
-/* =========================
-   Mobile
-========================= */
+/* ==================================================
+   18. Footer
+   ================================================== */
+
+footer {
+    padding: 30px;
+
+    background: #111827;
+
+    color: #9ca3af;
+
+    text-align: center;
+
+    font-size: 12px;
+}
+
+
+/* ==================================================
+   19. Mobile
+   ================================================== */
 
 @media (max-width: 800px) {
 
@@ -500,17 +885,23 @@ footer {
     }
 
     .hero {
-        padding: 70px 6%;
-
         flex-direction: column;
 
         align-items: stretch;
 
         gap: 50px;
+
+        padding: 70px 6%;
     }
 
     .hero h1 {
         font-size: 42px;
+
+        letter-spacing: -1.5px;
+    }
+
+    .hero-content > p {
+        font-size: 16px;
     }
 
     .security-card {
@@ -531,5 +922,29 @@ footer {
 
     .form-card {
         padding: 25px;
+    }
+}
+
+
+@media (max-width: 600px) {
+
+    .view-card {
+        padding: 30px 22px;
+    }
+
+    .view-card h1 {
+        font-size: 30px;
+    }
+
+    .link-info {
+        grid-template-columns: 1fr;
+    }
+
+    .hero h1 {
+        font-size: 36px;
+    }
+
+    .primary-button {
+        width: 100%;
     }
 }
