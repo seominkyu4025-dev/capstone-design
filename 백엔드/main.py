@@ -1,41 +1,35 @@
 from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+import psycopg
+from dotenv import load_dotenv
+import os
 import secrets
 from datetime import datetime, timedelta
+
+load_dotenv()
+
+DATABASE_URL = os.getenv("DATABASE_URL")
 
 app = FastAPI(
     title="OneLink API",
     description="일회용 보안 링크 공유 서비스",
-    version="0.1.0"
+    version="0.2.0"
 )
 
-# 프론트엔드와 통신 허용
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5500",
-        "http://127.0.0.1:5500"
-    ],
-    allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-# 링크 저장소
-links = {}
-
-# 이미 사용되거나 만료된 토큰
-used_tokens = set()
 
 
-# 링크 생성 요청 데이터
+
+# 요청 데이터
 class LinkCreate(BaseModel):
     content: str
     expire_minutes: int = 60
 
 
-# 서버 상태 확인
+# DB 연결 함수
+def get_connection():
+    return psycopg.connect(DATABASE_URL)
+
+
 @app.get("/")
 def root():
     return {
@@ -44,7 +38,6 @@ def root():
     }
 
 
-# 서버 Health Check
 @app.get("/health")
 def health():
     return {
@@ -56,23 +49,45 @@ def health():
 @app.post("/api/links")
 def create_link(data: LinkCreate):
 
+    # 안전한 랜덤 토큰 생성
     token = secrets.token_urlsafe(32)
 
-    expires_at = (
-        datetime.now()
-        + timedelta(minutes=data.expire_minutes)
+    # 만료 시간 계산
+    created_at = datetime.now()
+    expires_at = created_at + timedelta(
+        minutes=data.expire_minutes
     )
 
-    links[token] = {
-        "content": data.content,
-        "created_at": datetime.now(),
-        "expires_at": expires_at
-    }
+    # PostgreSQL 연결
+    conn = get_connection()
+
+    try:
+        with conn.cursor() as cur:
+
+            cur.execute(
+                """
+                INSERT INTO links
+                (token, content, created_at, expires_at, viewed)
+                VALUES (%s, %s, %s, %s, %s)
+                """,
+                (
+                    token,
+                    data.content,
+                    created_at,
+                    expires_at,
+                    False
+                )
+            )
+
+        conn.commit()
+
+    finally:
+        conn.close()
 
     return {
         "success": True,
         "token": token,
-        "link": f"http://127.0.0.1:8000/api/links/{token}",
+        "link": f"http://127.0.0.1:8000/view?token={token}",
         "expires_at": expires_at
     }
 
@@ -81,41 +96,72 @@ def create_link(data: LinkCreate):
 @app.get("/api/links/{token}")
 def get_link(token: str):
 
-    # 이미 사용된 토큰
-    if token in used_tokens:
-        raise HTTPException(
-            status_code=410,
-            detail="이미 사용된 링크입니다."
-        )
+    conn = get_connection()
 
-    # 존재하지 않는 토큰
-    if token not in links:
-        raise HTTPException(
-            status_code=404,
-            detail="존재하지 않는 링크입니다."
-        )
+    try:
+        with conn.cursor() as cur:
 
-    link = links[token]
+            # 토큰 조회
+            cur.execute(
+                """
+                SELECT id, content, expires_at, viewed
+                FROM links
+                WHERE token = %s
+                """,
+                (token,)
+            )
 
-    # 만료 확인
-    if datetime.now() > link["expires_at"]:
+            link = cur.fetchone()
 
-        del links[token]
-        used_tokens.add(token)
+            # 존재하지 않는 링크
+            if link is None:
+                raise HTTPException(
+                    status_code=404,
+                    detail="존재하지 않는 링크입니다."
+                )
 
-        raise HTTPException(
-            status_code=410,
-            detail="만료된 링크입니다."
-        )
+            link_id, content, expires_at, viewed = link
 
-    # 내용 가져오기
-    content = link["content"]
+            # 이미 사용된 링크
+            if viewed:
+                raise HTTPException(
+                    status_code=410,
+                    detail="이미 사용된 링크입니다."
+                )
 
-    # 1회 열람 후 삭제
-    del links[token]
-    used_tokens.add(token)
+            # 만료된 링크
+            if datetime.now() > expires_at:
 
-    return {
-        "success": True,
-        "content": content
-    }
+                cur.execute(
+                    """
+                    DELETE FROM links
+                    WHERE id = %s
+                    """,
+                    (link_id,)
+                )
+
+                conn.commit()
+
+                raise HTTPException(
+                    status_code=410,
+                    detail="만료된 링크입니다."
+                )
+
+            # 1회 열람 처리
+            cur.execute(
+                """
+                DELETE FROM links
+                WHERE id = %s
+                """,
+                (link_id,)
+            )
+
+        conn.commit()
+
+        return {
+            "success": True,
+            "content": content
+        }
+
+    finally:
+        conn.close()
