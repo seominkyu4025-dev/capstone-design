@@ -1,47 +1,64 @@
 // =========================
+// OneLink View Page
+// =========================
+
+
+// =========================
+// 백엔드 주소
+// =========================
+
+const API_BASE_URL =
+    "http://127.0.0.1:8000";
+
+
+// =========================
 // URL에서 토큰 가져오기
 // =========================
 
-const params =
+const urlParams =
     new URLSearchParams(
         window.location.search
     );
 
 const token =
-    params.get("token");
+    urlParams.get("token");
 
 
 // =========================
-// 링크 상태 확인
+// HTML 요소
 // =========================
-
-const status =
-    document.getElementById("linkStatus");
 
 const expireInfo =
     document.getElementById("expireInfo");
 
+const linkStatus =
+    document.getElementById("linkStatus");
+
+const viewButton =
+    document.getElementById("viewButton");
+
+
+// =========================
+// 페이지 로드
+// =========================
 
 if (!token) {
 
-    status.textContent =
+    expireInfo.textContent =
+        "확인할 수 없음";
+
+    linkStatus.textContent =
         "잘못된 링크";
 
-    expireInfo.textContent =
-        "토큰 없음";
+    viewButton.disabled = true;
 
 } else {
-
-    status.textContent =
-        "정상";
 
     expireInfo.textContent =
         "1회 열람";
 
-    console.log(
-        "OneLink Token:",
-        token
-    );
+    linkStatus.textContent =
+        "열람 가능";
 }
 
 
@@ -49,107 +66,304 @@ if (!token) {
 // 정보 열람
 // =========================
 
-function openSecret() {
+async function openSecret() {
 
     if (!token) {
 
         alert(
-            "유효하지 않은 보안 링크입니다."
+            "잘못된 보안 링크입니다."
         );
 
         return;
     }
 
 
-    /*
-     * 현재는 프론트엔드 테스트 단계이므로
-     * 실제 민감정보를 서버에서 가져오지 않습니다.
-     *
-     * 나중에는 여기에서:
-     *
-     * GET /api/links/{token}
-     *
-     * 등의 API를 호출하게 됩니다.
-     */
+    viewButton.disabled = true;
+
+    viewButton.textContent =
+        "🔓 정보 확인 중...";
 
 
-    const confirmed =
-        confirm(
-            "이 보안 정보를 열람하시겠습니까?\n\n" +
-            "실제 서비스에서는 열람 후 " +
-            "링크가 폐기될 수 있습니다."
+    try {
+
+        // =========================
+        // FastAPI 요청
+        // =========================
+
+        const response =
+            await fetch(
+                `${API_BASE_URL}/api/links/${encodeURIComponent(token)}`,
+                {
+                    method: "GET"
+                }
+            );
+
+
+        // =========================
+        // 이미 사용된 링크
+        // =========================
+
+        if (response.status === 410) {
+
+            const errorData =
+                await response.json()
+                    .catch(() => null);
+
+            linkStatus.textContent =
+                "사용 완료";
+
+            viewButton.textContent =
+                "이미 사용된 링크";
+
+            alert(
+                errorData?.detail ||
+                "이미 사용된 링크입니다."
+            );
+
+            return;
+        }
+
+
+        // =========================
+        // 존재하지 않는 링크
+        // =========================
+
+        if (response.status === 404) {
+
+            linkStatus.textContent =
+                "존재하지 않음";
+
+            viewButton.textContent =
+                "유효하지 않은 링크";
+
+            alert(
+                "존재하지 않는 보안 링크입니다."
+            );
+
+            return;
+        }
+
+
+        // =========================
+        // 기타 오류
+        // =========================
+
+        if (!response.ok) {
+
+            throw new Error(
+                `서버 오류 (${response.status})`
+            );
+        }
+
+
+        // =========================
+        // 정상 응답
+        // =========================
+
+        const data =
+            await response.json();
+
+
+        if (!data.success) {
+
+            throw new Error(
+                "정보를 가져오지 못했습니다."
+            );
+        }
+
+
+        // =========================
+        // 열람 완료
+        // =========================
+
+        linkStatus.textContent =
+            "열람 완료";
+
+        viewButton.style.display =
+            "none";
+
+
+        // =========================
+        // 보호된 정보 박스
+        // =========================
+
+        const secretBox =
+            document.createElement("div");
+
+
+        // 박스 기본 설정
+        secretBox.style.width =
+            "100%";
+
+        secretBox.style.boxSizing =
+            "border-box";
+
+        secretBox.style.margin =
+            "25px 0 0 0";
+
+        secretBox.style.padding =
+            "30px 20px";
+
+
+        // =========================
+        // Flex 강제 중앙 정렬
+        // =========================
+
+        secretBox.style.display =
+            "flex";
+
+        secretBox.style.flexDirection =
+            "column";
+
+        secretBox.style.alignItems =
+            "center";
+
+        secretBox.style.justifyContent =
+            "center";
+
+
+        // =========================
+        // 박스 디자인
+        // =========================
+
+        secretBox.style.background =
+            "#f7f9fc";
+
+        secretBox.style.border =
+            "1px solid #dce1e9";
+
+        secretBox.style.borderRadius =
+            "10px";
+
+        secretBox.style.textAlign =
+            "center";
+
+        secretBox.style.overflow =
+            "hidden";
+
+
+        // =========================
+        // 제목
+        // =========================
+
+        const secretTitle =
+            document.createElement("strong");
+
+        secretTitle.textContent =
+            "🔐 보호된 정보";
+
+
+        secretTitle.style.display =
+            "block";
+
+        secretTitle.style.width =
+            "100%";
+
+        secretTitle.style.textAlign =
+            "center";
+
+        secretTitle.style.fontSize =
+            "20px";
+
+        secretTitle.style.fontWeight =
+            "700";
+
+
+        // =========================
+        // 실제 비밀정보
+        // =========================
+
+        const secretContent =
+            document.createElement("p");
+
+        secretContent.textContent =
+            data.content;
+
+
+        secretContent.style.display =
+            "block";
+
+        secretContent.style.width =
+            "100%";
+
+        secretContent.style.margin =
+            "20px 0 0 0";
+
+        secretContent.style.padding =
+            "0";
+
+        secretContent.style.color =
+            "#333";
+
+        secretContent.style.fontSize =
+            "18px";
+
+        secretContent.style.lineHeight =
+            "1.6";
+
+        secretContent.style.textAlign =
+            "center";
+
+        secretContent.style.wordBreak =
+            "break-word";
+
+        secretContent.style.overflowWrap =
+            "anywhere";
+
+
+        // =========================
+        // 박스에 추가
+        // =========================
+
+        secretBox.appendChild(
+            secretTitle
+        );
+
+        secretBox.appendChild(
+            secretContent
         );
 
 
-    if (!confirmed) {
-        return;
+        // =========================
+        // 화면에 추가
+        // =========================
+
+        const viewCard =
+            document.querySelector(
+                ".view-card"
+            );
+
+        viewCard.appendChild(
+            secretBox
+        );
+
+
+        console.log(
+            "OneLink: 정보 열람 완료"
+        );
+
+
+    } catch (error) {
+
+        console.error(
+            "OneLink API 오류:",
+            error
+        );
+
+
+        linkStatus.textContent =
+            "오류 발생";
+
+        viewButton.disabled =
+            false;
+
+        viewButton.textContent =
+            "🔓 정보 열람하기";
+
+
+        alert(
+            "정보를 가져오는 중 오류가 발생했습니다.\n\n" +
+            error.message
+        );
     }
-
-
-    showDemoSecret();
-}
-
-
-// =========================
-// 테스트용 정보 표시
-// =========================
-
-function showDemoSecret() {
-
-    const button =
-        document.getElementById(
-            "viewButton"
-        );
-
-
-    button.disabled = true;
-
-    button.textContent =
-        "✓ 열람 완료";
-
-
-    const card =
-        document.querySelector(
-            ".view-card"
-        );
-
-
-    const result =
-        document.createElement("div");
-
-
-    result.className =
-        "secret-result";
-
-
-    result.innerHTML = `
-
-        <div class="secret-icon">
-            🔓
-        </div>
-
-        <h2>
-            테스트 정보
-        </h2>
-
-        <p>
-            현재는 프론트엔드 테스트 단계입니다.
-        </p>
-
-        <div class="demo-secret">
-            OneLink 테스트 데이터
-        </div>
-
-        <div class="delete-notice">
-            🗑️ 실제 서비스에서는 열람 후
-            서버에서 데이터를 폐기합니다.
-        </div>
-
-    `;
-
-
-    card.insertBefore(
-        result,
-        button
-    );
 }

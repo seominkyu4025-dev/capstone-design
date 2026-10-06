@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import secrets
 from datetime import datetime, timedelta
@@ -9,10 +10,22 @@ app = FastAPI(
     version="0.1.0"
 )
 
+# 프론트엔드와 통신 허용
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5500",
+        "http://127.0.0.1:5500"
+    ],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 # 링크 저장소
 links = {}
 
-# 이미 사용되거나 만료된 토큰 저장
+# 이미 사용되거나 만료된 토큰
 used_tokens = set()
 
 
@@ -43,16 +56,13 @@ def health():
 @app.post("/api/links")
 def create_link(data: LinkCreate):
 
-    # 안전한 랜덤 토큰 생성
     token = secrets.token_urlsafe(32)
 
-    # 만료 시간 계산
     expires_at = (
         datetime.now()
         + timedelta(minutes=data.expire_minutes)
     )
 
-    # 링크 정보 저장
     links[token] = {
         "content": data.content,
         "created_at": datetime.now(),
@@ -62,7 +72,7 @@ def create_link(data: LinkCreate):
     return {
         "success": True,
         "token": token,
-        "link": f"http://127.0.0.1:8000/view?token={token}",
+        "link": f"http://127.0.0.1:8000/api/links/{token}",
         "expires_at": expires_at
     }
 
@@ -71,14 +81,14 @@ def create_link(data: LinkCreate):
 @app.get("/api/links/{token}")
 def get_link(token: str):
 
-    # 이미 사용된 토큰인지 확인
+    # 이미 사용된 토큰
     if token in used_tokens:
         raise HTTPException(
             status_code=410,
             detail="이미 사용된 링크입니다."
         )
 
-    # 존재하지 않는 토큰인지 확인
+    # 존재하지 않는 토큰
     if token not in links:
         raise HTTPException(
             status_code=404,
@@ -87,13 +97,10 @@ def get_link(token: str):
 
     link = links[token]
 
-    # 만료 여부 확인
+    # 만료 확인
     if datetime.now() > link["expires_at"]:
 
-        # 링크 삭제
         del links[token]
-
-        # 사용된 토큰으로 기록
         used_tokens.add(token)
 
         raise HTTPException(
@@ -101,13 +108,11 @@ def get_link(token: str):
             detail="만료된 링크입니다."
         )
 
-    # 저장된 내용 가져오기
+    # 내용 가져오기
     content = link["content"]
 
-    # 1회 열람이므로 즉시 삭제
+    # 1회 열람 후 삭제
     del links[token]
-
-    # 사용된 토큰으로 기록
     used_tokens.add(token)
 
     return {

@@ -30,6 +30,9 @@ body {
     color: #172033;
 
     line-height: 1.6;
+
+    /* 가로 스크롤 방지 */
+    overflow-x: hidden;
 }
 
 button,
@@ -120,6 +123,7 @@ button {
 
 .header {
     position: sticky;
+
     top: 0;
 
     z-index: 100;
@@ -127,7 +131,9 @@ button {
     height: 72px;
 
     display: flex;
+
     align-items: center;
+
     justify-content: space-between;
 
     padding: 0 8%;
@@ -141,6 +147,7 @@ button {
 
 .logo {
     display: flex;
+
     align-items: center;
 
     gap: 10px;
@@ -159,6 +166,7 @@ button {
 
 .header nav {
     display: flex;
+
     align-items: center;
 
     gap: 30px;
@@ -188,7 +196,9 @@ button {
     min-height: 650px;
 
     display: flex;
+
     align-items: center;
+
     justify-content: space-between;
 
     gap: 80px;
@@ -265,6 +275,7 @@ button {
     height: 60px;
 
     display: flex;
+
     align-items: center;
     justify-content: center;
 
@@ -291,6 +302,7 @@ button {
 
 .security-item {
     display: flex;
+
     align-items: center;
 
     gap: 12px;
@@ -358,6 +370,7 @@ button {
 
 .form-card {
     width: 100%;
+
     max-width: 700px;
 
     margin: 0 auto;
@@ -490,6 +503,7 @@ textarea:focus {
 
 .option {
     display: flex;
+
     align-items: flex-start;
 
     gap: 12px;
@@ -543,11 +557,6 @@ textarea:focus {
 /* ==================================================
    12. Create Button Spacing
    ================================================== */
-
-/*
-   열람 조건 카드와
-   보안 링크 생성 버튼 사이의 간격
-*/
 
 .form-card .primary-button.full {
     margin-top: 30px;
@@ -626,14 +635,22 @@ textarea:focus {
    ================================================== */
 
 .view-page {
+    width: 100%;
+
     min-height: calc(100vh - 72px);
 
     display: flex;
 
     align-items: center;
+
     justify-content: center;
 
     padding: 60px 20px;
+
+    box-sizing: border-box;
+
+    /* 가로로 삐져나오는 요소 방지 */
+    overflow-x: hidden;
 
     background:
         radial-gradient(
@@ -644,12 +661,24 @@ textarea:focus {
         #f7f9fc;
 }
 
+
+/* ==================================================
+   15. View Card
+   ================================================== */
+
 .view-card {
-    width: 100%;
+    width: min(
+        550px,
+        calc(100vw - 40px)
+    );
 
     max-width: 550px;
 
+    min-width: 0;
+
     padding: 45px;
+
+    box-sizing: border-box;
 
     background: #ffffff;
 
@@ -661,6 +690,8 @@ textarea:focus {
 
     box-shadow:
         0 20px 50px rgba(30, 50, 90, 0.1);
+
+    overflow: hidden;
 }
 
 .view-icon {
@@ -703,13 +734,17 @@ textarea:focus {
 
 
 /* ==================================================
-   15. Warning Box
+   16. Warning Box
    ================================================== */
 
 .warning-box {
+    width: 100%;
+
     margin-top: 30px;
 
     padding: 18px;
+
+    box-sizing: border-box;
 
     background: #fff8e6;
 
@@ -718,6 +753,8 @@ textarea:focus {
     border-radius: 12px;
 
     text-align: left;
+
+    overflow-wrap: break-word;
 }
 
 .warning-box strong {
@@ -736,10 +773,12 @@ textarea:focus {
 
 
 /* ==================================================
-   16. Link Information
+   17. Link Information
    ================================================== */
 
 .link-info {
+    width: 100%;
+
     display: grid;
 
     grid-template-columns: repeat(2, 1fr);
@@ -750,11 +789,15 @@ textarea:focus {
 }
 
 .link-info div {
+    min-width: 0;
+
     padding: 15px;
 
     background: #f7f9fc;
 
     border-radius: 10px;
+
+    text-align: center;
 }
 
 .link-info span {
@@ -777,13 +820,8 @@ textarea:focus {
 
 
 /* ==================================================
-   17. View Button Spacing
+   18. View Button Spacing
    ================================================== */
-
-/*
-   링크 상태/열람 조건 영역과
-   정보 열람하기 버튼 사이의 간격
-*/
 
 .view-card .primary-button.full {
     margin-top: 30px;
@@ -791,7 +829,7 @@ textarea:focus {
 
 
 /* ==================================================
-   18. Security Notice
+   19. Security Notice
    ================================================== */
 
 .security-notice {
@@ -804,9 +842,38 @@ textarea:focus {
 
 
 /* ==================================================
-   19. Secret Result
+   20. Secret Result
    ================================================== */
 
+/*
+   JavaScript에서 생성하는 보호된 정보 박스
+*/
+
+.view-card > div:last-child {
+    width: 100%;
+
+    max-width: 100%;
+
+    min-width: 0;
+
+    box-sizing: border-box;
+
+    overflow: hidden;
+}
+
+
+/* 보호된 정보 내부 텍스트 */
+.view-card > div:last-child strong,
+.view-card > div:last-child p {
+    max-width: 100%;
+
+    overflow-wrap: anywhere;
+
+    word-break: break-word;
+}
+
+
+/* 기존 secret-result 스타일 */
 .secret-result {
     margin-top: 25px;
 
@@ -863,7 +930,7 @@ textarea:focus {
 
 
 /* ==================================================
-   20. Footer
+   21. Footer
    ================================================== */
 
 footer {
@@ -880,7 +947,7 @@ footer {
 
 
 /* ==================================================
-   21. Mobile
+   22. Tablet / Mobile
    ================================================== */
 
 @media (max-width: 800px) {
@@ -932,13 +999,48 @@ footer {
     .form-card {
         padding: 25px;
     }
+
+    /* View Page */
+    .view-page {
+        width: 100%;
+
+        padding: 40px 20px;
+
+        align-items: flex-start;
+    }
+
+    .view-card {
+        width: 100%;
+
+        max-width: 550px;
+
+        padding: 35px 25px;
+    }
 }
 
 
+/* ==================================================
+   23. Small Mobile
+   ================================================== */
+
 @media (max-width: 600px) {
 
+    .view-page {
+        width: 100%;
+
+        padding: 30px 15px;
+
+        box-sizing: border-box;
+    }
+
     .view-card {
-        padding: 30px 22px;
+        width: calc(100vw - 30px);
+
+        max-width: 550px;
+
+        padding: 30px 20px;
+
+        border-radius: 16px;
     }
 
     .view-card h1 {
@@ -955,5 +1057,47 @@ footer {
 
     .primary-button {
         width: 100%;
+    }
+
+    .warning-box {
+        padding: 15px;
+    }
+
+    .link-info div {
+        padding: 14px;
+    }
+}
+
+
+/* ==================================================
+   24. Very Small Screen
+   ================================================== */
+
+@media (max-width: 400px) {
+
+    .view-page {
+        padding: 25px 10px;
+    }
+
+    .view-card {
+        width: calc(100vw - 20px);
+
+        padding: 25px 15px;
+    }
+
+    .view-card h1 {
+        font-size: 27px;
+    }
+
+    .view-description {
+        font-size: 14px;
+    }
+
+    .warning-box p {
+        font-size: 12px;
+    }
+
+    .link-info {
+        gap: 10px;
     }
 }

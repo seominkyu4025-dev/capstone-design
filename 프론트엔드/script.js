@@ -3,9 +3,18 @@
 // =========================
 
 
+// 백엔드 주소
+const API_BASE_URL = "http://127.0.0.1:8000";
+
+
+// =========================
 // 메인 화면에서 "보안 링크 만들기" 클릭
+// =========================
+
 function goToCreate() {
-    const createSection = document.getElementById("create");
+
+    const createSection =
+        document.getElementById("create");
 
     createSection.scrollIntoView({
         behavior: "smooth"
@@ -17,27 +26,36 @@ function goToCreate() {
 // 파일 선택
 // =========================
 
-const fileInput = document.getElementById("file");
+const fileInput =
+    document.getElementById("file");
 
 if (fileInput) {
-    fileInput.addEventListener("change", function () {
 
-        const fileBox = document.querySelector(".file-box");
-        const fileText = fileBox.querySelector("p");
+    fileInput.addEventListener(
+        "change",
+        function () {
 
-        if (this.files.length > 0) {
+            const fileBox =
+                document.querySelector(".file-box");
 
-            const selectedFile = this.files[0];
+            const fileText =
+                fileBox.querySelector("p");
 
-            fileText.textContent =
-                `선택된 파일: ${selectedFile.name}`;
+            if (this.files.length > 0) {
 
-        } else {
+                const selectedFile =
+                    this.files[0];
 
-            fileText.textContent =
-                "중요한 파일을 선택하세요.";
+                fileText.textContent =
+                    `선택된 파일: ${selectedFile.name}`;
+
+            } else {
+
+                fileText.textContent =
+                    "중요한 파일을 선택하세요.";
+            }
         }
-    });
+    );
 }
 
 
@@ -45,13 +63,18 @@ if (fileInput) {
 // 보안 링크 생성
 // =========================
 
-function createLink() {
+async function createLink() {
 
     const secret =
-        document.getElementById("secret").value.trim();
+        document
+            .getElementById("secret")
+            .value
+            .trim();
 
     const file =
-        document.getElementById("file").files[0];
+        document
+            .getElementById("file")
+            .files[0];
 
     const expireOption =
         document.querySelector(
@@ -70,6 +93,18 @@ function createLink() {
     }
 
 
+    // 현재는 텍스트 정보만 백엔드 연결
+    if (!secret && file) {
+
+        alert(
+            "현재 버전에서는 텍스트 정보만 먼저 연결합니다.\n" +
+            "파일 업로드 기능은 다음 단계에서 구현합니다."
+        );
+
+        return;
+    }
+
+
     // 선택된 만료 방식
     const expireType =
         expireOption
@@ -78,24 +113,113 @@ function createLink() {
 
 
     // =========================
-    // 테스트용 토큰 생성
+    // 만료 시간 설정
     // =========================
 
-    const token =
-        crypto.randomUUID();
+    let expireMinutes = 60;
 
 
-    // 현재 페이지 기준 테스트 링크
-    const link =
-        `${window.location.origin}/view.html?token=${token}`;
+    if (
+        expireOption &&
+        !isNaN(Number(expireOption.value))
+    ) {
+
+        expireMinutes =
+            Number(expireOption.value);
+    }
 
 
-    // 결과 화면 생성
-    showLinkResult(
-        link,
-        token,
-        expireType
-    );
+    // 1회 열람은 기본 60분
+    if (expireType === "once") {
+
+        expireMinutes = 60;
+    }
+
+
+    // =========================
+    // FastAPI에 링크 생성 요청
+    // =========================
+
+    try {
+
+        const response =
+            await fetch(
+                `${API_BASE_URL}/api/links`,
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        content: secret,
+                        expire_minutes:
+                            expireMinutes
+                    })
+                }
+            );
+
+
+        // 서버 오류
+        if (!response.ok) {
+
+            const errorData =
+                await response.json()
+                    .catch(() => null);
+
+            throw new Error(
+                errorData?.detail ||
+                `서버 오류 (${response.status})`
+            );
+        }
+
+
+        // 서버 응답
+        const data =
+            await response.json();
+
+
+        // FastAPI에서 생성된 실제 토큰
+        const token =
+            data.token;
+
+
+        // =========================
+        // 실제 view.html 주소 생성
+        // =========================
+
+        const link =
+            new URL(
+                `view.html?token=${encodeURIComponent(token)}`,
+                window.location.href
+            ).href;
+
+
+        // 결과 화면 표시
+        showLinkResult(
+            link,
+            token,
+            expireType
+        );
+
+
+    } catch (error) {
+
+        console.error(
+            "OneLink API 오류:",
+            error
+        );
+
+
+        alert(
+            "보안 링크 생성에 실패했습니다.\n\n" +
+            error.message +
+            "\n\n" +
+            "백엔드 서버가 실행 중인지 확인해주세요."
+        );
+    }
 }
 
 
@@ -214,7 +338,10 @@ function showLinkResult(
     `;
 
 
-    console.log("OneLink Token:", token);
+    console.log(
+        "OneLink Token:",
+        token
+    );
 }
 
 
