@@ -1,6 +1,5 @@
 /* ==================================================
-   OneLink
-   Main Stylesheet
+   OneLink - Main Stylesheet
    ================================================== */
 
 
@@ -33,11 +32,6 @@ body {
     line-height: 1.6;
 }
 
-
-/* ==================================================
-   2. Common
-   ================================================== */
-
 button,
 input,
 textarea {
@@ -47,6 +41,11 @@ textarea {
 button {
     cursor: pointer;
 }
+
+
+/* ==================================================
+   2. Common
+   ================================================== */
 
 .badge {
     display: inline-block;
@@ -121,7 +120,6 @@ button {
 
 .header {
     position: sticky;
-
     top: 0;
 
     z-index: 100;
@@ -129,14 +127,12 @@ button {
     height: 72px;
 
     display: flex;
-
     align-items: center;
-
     justify-content: space-between;
 
     padding: 0 8%;
 
-    background: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.94);
 
     border-bottom: 1px solid #e8ebf0;
 
@@ -145,7 +141,6 @@ button {
 
 .logo {
     display: flex;
-
     align-items: center;
 
     gap: 10px;
@@ -153,7 +148,6 @@ button {
     color: #172033;
 
     font-size: 22px;
-
     font-weight: 800;
 
     text-decoration: none;
@@ -165,7 +159,6 @@ button {
 
 .header nav {
     display: flex;
-
     align-items: center;
 
     gap: 30px;
@@ -177,7 +170,6 @@ button {
     text-decoration: none;
 
     font-size: 14px;
-
     font-weight: 600;
 
     transition: color 0.2s ease;
@@ -196,9 +188,7 @@ button {
     min-height: 650px;
 
     display: flex;
-
     align-items: center;
-
     justify-content: space-between;
 
     gap: 80px;
@@ -275,9 +265,7 @@ button {
     height: 60px;
 
     display: flex;
-
     align-items: center;
-
     justify-content: center;
 
     background: #eaf1ff;
@@ -303,7 +291,6 @@ button {
 
 .security-item {
     display: flex;
-
     align-items: center;
 
     gap: 12px;
@@ -319,7 +306,6 @@ button {
     color: #303a4c;
 
     font-size: 14px;
-
     font-weight: 600;
 }
 
@@ -372,7 +358,6 @@ button {
 
 .form-card {
     width: 100%;
-
     max-width: 700px;
 
     margin: 0 auto;
@@ -393,13 +378,11 @@ button {
     display: block;
 
     margin-top: 25px;
-
     margin-bottom: 10px;
 
     color: #303a4c;
 
     font-size: 14px;
-
     font-weight: 700;
 }
 
@@ -507,7 +490,6 @@ textarea:focus {
 
 .option {
     display: flex;
-
     align-items: flex-start;
 
     gap: 12px;
@@ -559,7 +541,21 @@ textarea:focus {
 
 
 /* ==================================================
-   12. About Section
+   12. Create Button Spacing
+   ================================================== */
+
+/*
+   열람 조건 카드와
+   보안 링크 생성 버튼 사이의 간격
+*/
+
+.form-card .primary-button.full {
+    margin-top: 30px;
+}
+
+
+/* ==================================================
+   13. About Section
    ================================================== */
 
 .about-section {
@@ -575,7 +571,8 @@ textarea:focus {
 
     display: grid;
 
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns:
+        repeat(3, 1fr);
 
     gap: 25px;
 }
@@ -625,7 +622,7 @@ textarea:focus {
 
 
 /* ==================================================
-   13. View Page
+   14. View Page
    ================================================== */
 
 .view-page {
@@ -634,7 +631,6 @@ textarea:focus {
     display: flex;
 
     align-items: center;
-
     justify-content: center;
 
     padding: 60px 20px;
@@ -674,7 +670,6 @@ textarea:focus {
     display: flex;
 
     align-items: center;
-
     justify-content: center;
 
     margin: 0 auto 20px;
@@ -708,7 +703,7 @@ textarea:focus {
 
 
 /* ==================================================
-   14. Warning Box
+   15. Warning Box
    ================================================== */
 
 .warning-box {
@@ -741,7 +736,7 @@ textarea:focus {
 
 
 /* ==================================================
-   15. Link Information
+   16. Link Information
    ================================================== */
 
 .link-info {
@@ -782,7 +777,21 @@ textarea:focus {
 
 
 /* ==================================================
-   16. Security Notice
+   17. View Button Spacing
+   ================================================== */
+
+/*
+   링크 상태/열람 조건 영역과
+   정보 열람하기 버튼 사이의 간격
+*/
+
+.view-card .primary-button.full {
+    margin-top: 30px;
+}
+
+
+/* ==================================================
+   18. Security Notice
    ================================================== */
 
 .security-notice {
@@ -795,7 +804,7 @@ textarea:focus {
 
 
 /* ==================================================
-   17. Secret Result
+   19. Secret Result
    ================================================== */
 
 .secret-result {
@@ -854,7 +863,7 @@ textarea:focus {
 
 
 /* ==================================================
-   18. Footer
+   20. Footer
    ================================================== */
 
 footer {
@@ -871,7 +880,7 @@ footer {
 
 
 /* ==================================================
-   19. Mobile
+   21. Mobile
    ================================================== */
 
 @media (max-width: 800px) {
@@ -947,18 +956,4 @@ footer {
     .primary-button {
         width: 100%;
     }
-    .full {
-    width: 100%;
-}
-
-
-/* 열람 조건과 보안 링크 생성 버튼 사이 간격 */
-.form-card .primary-button.full {
-    margin-top: 28px;
-}
-
-
-/* ==================================================
-   12. About Section
-   ================================================== */
 }
