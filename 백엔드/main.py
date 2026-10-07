@@ -6,17 +6,20 @@ import os
 import secrets
 from datetime import datetime, timedelta
 
+from 백엔드.crypto import encrypt_content, decrypt_content
+
+
+# .env 불러오기
 load_dotenv()
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 
+
 app = FastAPI(
     title="OneLink API",
     description="일회용 보안 링크 공유 서비스",
-    version="0.2.0"
+    version="0.3.0"
 )
-
-
 
 
 # 요청 데이터
@@ -45,18 +48,25 @@ def health():
     }
 
 
+# ==========================================
 # 보안 링크 생성
+# ==========================================
 @app.post("/api/links")
 def create_link(data: LinkCreate):
 
     # 안전한 랜덤 토큰 생성
     token = secrets.token_urlsafe(32)
 
-    # 만료 시간 계산
+    # 생성 시간
     created_at = datetime.now()
+
+    # 만료 시간
     expires_at = created_at + timedelta(
         minutes=data.expire_minutes
     )
+
+    # 민감정보 암호화
+    encrypted_content = encrypt_content(data.content)
 
     # PostgreSQL 연결
     conn = get_connection()
@@ -72,7 +82,7 @@ def create_link(data: LinkCreate):
                 """,
                 (
                     token,
-                    data.content,
+                    encrypted_content,
                     created_at,
                     expires_at,
                     False
@@ -92,7 +102,9 @@ def create_link(data: LinkCreate):
     }
 
 
+# ==========================================
 # 보안 링크 열람
+# ==========================================
 @app.get("/api/links/{token}")
 def get_link(token: str):
 
@@ -101,7 +113,7 @@ def get_link(token: str):
     try:
         with conn.cursor() as cur:
 
-            # 토큰 조회
+            # 토큰으로 DB 조회
             cur.execute(
                 """
                 SELECT id, content, expires_at, viewed
@@ -120,7 +132,7 @@ def get_link(token: str):
                     detail="존재하지 않는 링크입니다."
                 )
 
-            link_id, content, expires_at, viewed = link
+            link_id, encrypted_content, expires_at, viewed = link
 
             # 이미 사용된 링크
             if viewed:
@@ -147,7 +159,12 @@ def get_link(token: str):
                     detail="만료된 링크입니다."
                 )
 
-            # 1회 열람 처리
+            # 암호화된 내용을 복호화
+            decrypted_content = decrypt_content(
+                encrypted_content
+            )
+
+            # 1회 열람 후 DB에서 삭제
             cur.execute(
                 """
                 DELETE FROM links
@@ -160,7 +177,7 @@ def get_link(token: str):
 
         return {
             "success": True,
-            "content": content
+            "content": decrypted_content
         }
 
     finally:
