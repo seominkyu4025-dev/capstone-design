@@ -1,80 +1,138 @@
-// =========================
-// OneLink Frontend
-// =========================
+// ==========================================
+// OneLink
+// ==========================================
+
+const API_BASE_URL =
+    "http://127.0.0.1:8000";
 
 
-// 백엔드 주소
-const API_BASE_URL = "http://127.0.0.1:8000";
+// ==========================================
+// 페이지 로드
+// ==========================================
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        console.log(
+            "OneLink: JavaScript 로드 완료"
+        );
 
 
-// =========================
-// 메인 화면에서 "보안 링크 만들기" 클릭
-// =========================
+        // ----------------------------------
+        // 보안 링크 만들기 버튼
+        // ----------------------------------
 
-function goToCreate() {
-
-    const createSection =
-        document.getElementById("create");
-
-    createSection.scrollIntoView({
-        behavior: "smooth"
-    });
-}
+        const goCreateButton =
+            document.getElementById(
+                "goCreateButton"
+            );
 
 
-// =========================
-// 파일 선택
-// =========================
+        if (goCreateButton) {
 
-const fileInput =
-    document.getElementById("file");
+            goCreateButton.addEventListener(
+                "click",
+                function (event) {
 
-if (fileInput) {
+                    event.preventDefault();
+                    event.stopPropagation();
 
-    fileInput.addEventListener(
-        "change",
-        function () {
 
-            const fileBox =
-                document.querySelector(".file-box");
+                    const createSection =
+                        document.getElementById(
+                            "create"
+                        );
 
-            const fileText =
-                fileBox.querySelector("p");
 
-            if (this.files.length > 0) {
+                    if (createSection) {
 
-                const selectedFile =
-                    this.files[0];
+                        createSection.scrollIntoView({
+                            behavior: "smooth"
+                        });
 
-                fileText.textContent =
-                    `선택된 파일: ${selectedFile.name}`;
+                    }
 
-            } else {
+                }
+            );
 
-                fileText.textContent =
-                    "중요한 파일을 선택하세요.";
-            }
         }
-    );
-}
 
 
-// =========================
+
+        // ----------------------------------
+        // 보안 링크 생성 버튼
+        // ----------------------------------
+
+        const createButton =
+            document.getElementById(
+                "createButton"
+            );
+
+
+        if (createButton) {
+
+            createButton.addEventListener(
+                "click",
+                function (event) {
+
+                    event.preventDefault();
+                    event.stopPropagation();
+
+
+                    createLink(event);
+
+                }
+            );
+
+        }
+
+    }
+);
+
+
+// ==========================================
 // 보안 링크 생성
-// =========================
+// ==========================================
 
-async function createLink() {
+async function createLink(event) {
 
-    const secret =
-        document
-            .getElementById("secret")
-            .value
-            .trim();
 
-    const file =
-        document
-            .getElementById("file")
-            .files[0];
+    if (event) {
+
+        event.preventDefault();
+
+        event.stopPropagation();
+
+    }
+
+
+    console.log(
+        "OneLink: 보안 링크 생성 시작"
+    );
+
+
+    // ======================================
+    // HTML 요소
+    // ======================================
+
+    const secretElement =
+        document.getElementById(
+            "secret"
+        );
+
+
+    const fileInput =
+        document.getElementById(
+            "file"
+        );
+
+
+    const button =
+        document.getElementById(
+            "createButton"
+        );
+
 
     const expireOption =
         document.querySelector(
@@ -82,65 +140,222 @@ async function createLink() {
         );
 
 
-    // 아무것도 입력하지 않은 경우
+    // ======================================
+    // 입력값
+    // ======================================
+
+    const secret =
+        secretElement.value.trim();
+
+
+    const file =
+        fileInput.files.length > 0
+            ? fileInput.files[0]
+            : null;
+
+
+    // ======================================
+    // 입력 확인
+    // ======================================
+
     if (!secret && !file) {
 
         alert(
-            "공유할 정보 또는 파일을 입력해주세요."
+            "공유할 정보 또는 파일을 선택해주세요."
         );
 
         return;
+
     }
 
 
-    // 현재는 텍스트 정보만 백엔드 연결
-    if (!secret && file) {
+    // ======================================
+    // 텍스트 + 파일 동시 입력 방지
+    // ======================================
+
+    if (secret && file) {
 
         alert(
-            "현재 버전에서는 텍스트 정보만 먼저 연결합니다.\n" +
-            "파일 업로드 기능은 다음 단계에서 구현합니다."
+            "텍스트와 파일 중 하나만 선택해주세요."
         );
 
         return;
+
     }
 
 
-    // 선택된 만료 방식
-    const expireType =
-        expireOption
-            ? expireOption.value
-            : "once";
+    // ======================================
+    // 버튼 변경
+    // ======================================
 
+    button.disabled = true;
 
-    // =========================
-    // 만료 시간 설정
-    // =========================
+    button.textContent =
+        "🔐 보안 링크 생성 중...";
 
-    let expireMinutes = 60;
-
-
-    if (
-        expireOption &&
-        !isNaN(Number(expireOption.value))
-    ) {
-
-        expireMinutes =
-            Number(expireOption.value);
-    }
-
-
-    // 1회 열람은 기본 60분
-    if (expireType === "once") {
-
-        expireMinutes = 60;
-    }
-
-
-    // =========================
-    // FastAPI에 링크 생성 요청
-    // =========================
 
     try {
+
+
+        // ==================================
+        // 파일
+        // ==================================
+
+        if (file) {
+
+
+            console.log(
+                "OneLink: 파일 업로드 시작",
+                file.name
+            );
+
+
+            const formData =
+                new FormData();
+
+
+            formData.append(
+                "file",
+                file
+            );
+
+
+            // 현재 60분
+            let expireMinutes = 60;
+
+
+            if (
+                expireOption &&
+                expireOption.value === "time"
+            ) {
+
+                expireMinutes = 60;
+
+            }
+
+
+            formData.append(
+                "expire_minutes",
+                expireMinutes
+            );
+
+
+            console.log(
+                "OneLink: /api/files 요청"
+            );
+
+
+            const response =
+                await fetch(
+                    `${API_BASE_URL}/api/files`,
+                    {
+                        method: "POST",
+                        body: formData
+                    }
+                );
+
+
+            console.log(
+                "OneLink: 서버 응답",
+                response.status
+            );
+
+
+            // ----------------------------------
+            // 오류
+            // ----------------------------------
+
+            if (!response.ok) {
+
+                const errorData =
+                    await response
+                        .json()
+                        .catch(() => null);
+
+
+                throw new Error(
+                    errorData?.detail ||
+                    `서버 오류 (${response.status})`
+                );
+
+            }
+
+
+            // ----------------------------------
+            // JSON
+            // ----------------------------------
+
+            const data =
+                await response.json();
+
+
+            console.log(
+                "OneLink: 서버 데이터",
+                data
+            );
+
+
+            // ----------------------------------
+            // 성공 확인
+            // ----------------------------------
+
+            if (!data.success) {
+
+                throw new Error(
+                    "파일 링크 생성에 실패했습니다."
+                );
+
+            }
+
+
+            console.log(
+                "OneLink: 생성된 링크",
+                data.link
+            );
+
+
+            // ----------------------------------
+            // 화면 표시
+            // ----------------------------------
+
+            showCreatedLink(
+                data.link,
+                data.file_name
+            );
+
+
+            console.log(
+                "OneLink: 파일 링크 생성 완료"
+            );
+
+
+            return;
+
+        }
+
+
+
+        // ==================================
+        // 텍스트
+        // ==================================
+
+        console.log(
+            "OneLink: 텍스트 링크 생성 시작"
+        );
+
+
+        let expireMinutes = 60;
+
+
+        if (
+            expireOption &&
+            expireOption.value === "time"
+        ) {
+
+            expireMinutes = 60;
+
+        }
+
 
         const response =
             await fetch(
@@ -154,58 +369,78 @@ async function createLink() {
                     },
 
                     body: JSON.stringify({
+
                         content: secret,
+
                         expire_minutes:
                             expireMinutes
+
                     })
+
                 }
             );
 
 
-        // 서버 오류
+        console.log(
+            "OneLink: 서버 응답",
+            response.status
+        );
+
+
         if (!response.ok) {
 
             const errorData =
-                await response.json()
+                await response
+                    .json()
                     .catch(() => null);
+
 
             throw new Error(
                 errorData?.detail ||
                 `서버 오류 (${response.status})`
             );
+
         }
 
 
-        // 서버 응답
         const data =
             await response.json();
 
 
-        // FastAPI에서 생성된 실제 토큰
-        const token =
-            data.token;
+        console.log(
+            "OneLink: 서버 데이터",
+            data
+        );
 
 
-        // =========================
-        // 실제 view.html 주소 생성
-        // =========================
+        if (!data.success) {
 
-        const link =
-            new URL(
-                `view.html?token=${encodeURIComponent(token)}`,
-                window.location.href
-            ).href;
+            throw new Error(
+                "보안 링크 생성에 실패했습니다."
+            );
+
+        }
 
 
-        // 결과 화면 표시
-        showLinkResult(
-            link,
-            token,
-            expireType
+        console.log(
+            "OneLink: 생성된 링크",
+            data.link
+        );
+
+
+        showCreatedLink(
+            data.link,
+            "보안 정보"
+        );
+
+
+        console.log(
+            "OneLink: 텍스트 링크 생성 완료"
         );
 
 
     } catch (error) {
+
 
         console.error(
             "OneLink API 오류:",
@@ -214,182 +449,366 @@ async function createLink() {
 
 
         alert(
-            "보안 링크 생성에 실패했습니다.\n\n" +
-            error.message +
-            "\n\n" +
-            "백엔드 서버가 실행 중인지 확인해주세요."
+            "보안 링크를 생성하는 중 오류가 발생했습니다.\n\n" +
+            error.message
         );
+
+
+    } finally {
+
+
+        button.disabled = false;
+
+        button.textContent =
+            "🔐 보안 링크 생성";
+
     }
+
 }
 
 
-// =========================
-// 링크 생성 결과
-// =========================
+// ==========================================
+// 링크 화면 표시
+// ==========================================
 
-function showLinkResult(
+function showCreatedLink(
     link,
-    token,
-    expireType
+    itemName
 ) {
-
-    const createSection =
-        document.getElementById("create");
-
-
-    const expireText =
-        expireType === "once"
-            ? "1회 열람 후 자동 폐기"
-            : "설정된 시간 이후 자동 폐기";
-
-
-    createSection.innerHTML = `
-
-        <div class="section-title">
-
-            <span class="badge">
-                LINK CREATED
-            </span>
-
-            <h2>
-                보안 링크가 생성되었습니다.
-            </h2>
-
-            <p>
-                아래 링크를 공유하세요.
-            </p>
-
-        </div>
-
-
-        <div class="form-card">
-
-            <label>
-                보안 링크
-            </label>
-
-            <div
-                style="
-                    display:flex;
-                    gap:10px;
-                    margin-top:10px;
-                "
-            >
-
-                <input
-                    id="generatedLink"
-                    type="text"
-                    value="${link}"
-                    readonly
-                    style="
-                        flex:1;
-                        padding:14px;
-                        border:1px solid #dce1e9;
-                        border-radius:10px;
-                        font-size:14px;
-                    "
-                >
-
-                <button
-                    class="primary-button"
-                    style="margin-top:0;"
-                    onclick="copyLink()"
-                >
-                    복사
-                </button>
-
-            </div>
-
-
-            <div
-                style="
-                    margin-top:25px;
-                    padding:15px;
-                    background:#f7f9fc;
-                    border-radius:10px;
-                "
-            >
-
-                <strong>
-                    🔐 열람 조건
-                </strong>
-
-                <p
-                    style="
-                        margin-top:5px;
-                        color:#697386;
-                        font-size:14px;
-                    "
-                >
-                    ${expireText}
-                </p>
-
-            </div>
-
-
-            <button
-                class="primary-button full"
-                onclick="resetCreateForm()"
-            >
-                새로운 보안 링크 만들기
-            </button>
-
-        </div>
-    `;
 
 
     console.log(
-        "OneLink Token:",
-        token
+        "OneLink: 화면에 링크 표시",
+        link
     );
-}
 
 
-// =========================
-// 링크 복사
-// =========================
+    // ======================================
+    // form-card
+    // ======================================
 
-async function copyLink() {
+    const formCard =
+        document.querySelector(
+            ".form-card"
+        );
+
+
+    if (!formCard) {
+
+        console.error(
+            "OneLink: .form-card 없음"
+        );
+
+        return;
+
+    }
+
+
+    // ======================================
+    // 기존 결과 제거
+    // ======================================
+
+    const oldResult =
+        document.getElementById(
+            "linkResult"
+        );
+
+
+    if (oldResult) {
+
+        oldResult.remove();
+
+    }
+
+
+    // ======================================
+    // 결과 박스
+    // ======================================
+
+    const result =
+        document.createElement(
+            "div"
+        );
+
+
+    result.id =
+        "linkResult";
+
+
+    result.style.marginTop =
+        "25px";
+
+
+    result.style.padding =
+        "25px";
+
+
+    result.style.background =
+        "#f7f9fc";
+
+
+    result.style.border =
+        "1px solid #dce1e9";
+
+
+    result.style.borderRadius =
+        "10px";
+
+
+    result.style.width =
+        "100%";
+
+
+    result.style.boxSizing =
+        "border-box";
+
+
+    result.style.display =
+        "block";
+
+
+    // ======================================
+    // 제목
+    // ======================================
+
+    const title =
+        document.createElement(
+            "h3"
+        );
+
+
+    title.textContent =
+        "🔐 보안 링크가 생성되었습니다.";
+
+
+    title.style.margin =
+        "0 0 15px 0";
+
+
+    // ======================================
+    // 파일 이름
+    // ======================================
+
+    const name =
+        document.createElement(
+            "p"
+        );
+
+
+    name.textContent =
+        `공유 대상: ${itemName}`;
+
+
+    name.style.margin =
+        "0 0 10px 0";
+
+
+    name.style.color =
+        "#666";
+
+
+    name.style.wordBreak =
+        "break-word";
+
+
+    // ======================================
+    // 링크
+    // ======================================
 
     const linkInput =
-        document.getElementById(
-            "generatedLink"
+        document.createElement(
+            "input"
         );
 
 
-    if (!linkInput) {
-        return;
-    }
+    linkInput.type =
+        "text";
 
 
-    try {
+    linkInput.value =
+        link;
 
-        await navigator.clipboard.writeText(
-            linkInput.value
+
+    linkInput.readOnly =
+        true;
+
+
+    linkInput.style.width =
+        "100%";
+
+
+    linkInput.style.boxSizing =
+        "border-box";
+
+
+    linkInput.style.padding =
+        "12px";
+
+
+    linkInput.style.border =
+        "1px solid #ccc";
+
+
+    linkInput.style.borderRadius =
+        "6px";
+
+
+    linkInput.style.background =
+        "#fff";
+
+
+    linkInput.style.color =
+        "#333";
+
+
+    // ======================================
+    // 복사 버튼
+    // ======================================
+
+    const copyButton =
+        document.createElement(
+            "button"
         );
 
-        alert(
-            "보안 링크가 클립보드에 복사되었습니다."
+
+    copyButton.type =
+        "button";
+
+
+    copyButton.textContent =
+        "📋 링크 복사";
+
+
+    copyButton.className =
+        "primary-button";
+
+
+    copyButton.style.marginTop =
+        "12px";
+
+
+    copyButton.addEventListener(
+        "click",
+        async function (event) {
+
+
+            event.preventDefault();
+
+            event.stopPropagation();
+
+
+            try {
+
+
+                await navigator.clipboard.writeText(
+                    link
+                );
+
+
+                copyButton.textContent =
+                    "✅ 복사 완료";
+
+
+                setTimeout(
+                    function () {
+
+                        copyButton.textContent =
+                            "📋 링크 복사";
+
+                    },
+                    2000
+                );
+
+
+            } catch (error) {
+
+
+                linkInput.focus();
+
+                linkInput.select();
+
+                document.execCommand(
+                    "copy"
+                );
+
+
+                copyButton.textContent =
+                    "✅ 복사 완료";
+
+            }
+
+        }
+    );
+
+
+    // ======================================
+    // 안내
+    // ======================================
+
+    const notice =
+        document.createElement(
+            "p"
         );
 
-    } catch (error) {
 
-        linkInput.select();
-
-        document.execCommand("copy");
-
-        alert(
-            "보안 링크가 복사되었습니다."
-        );
-    }
-}
+    notice.textContent =
+        "⚠️ 링크는 한 번 열람하면 자동으로 폐기됩니다.";
 
 
-// =========================
-// 새로운 링크 만들기
-// =========================
+    notice.style.margin =
+        "15px 0 0 0";
 
-function resetCreateForm() {
 
-    location.reload();
+    notice.style.color =
+        "#555";
+
+
+    // ======================================
+    // 추가
+    // ======================================
+
+    result.appendChild(
+        title
+    );
+
+
+    result.appendChild(
+        name
+    );
+
+
+    result.appendChild(
+        linkInput
+    );
+
+
+    result.appendChild(
+        copyButton
+    );
+
+
+    result.appendChild(
+        notice
+    );
+
+
+    // ======================================
+    // 화면에 추가
+    // ======================================
+
+    formCard.appendChild(
+        result
+    );
+
+
+    console.log(
+        "OneLink: 링크 화면 표시 완료"
+    );
+
+
+    // 중요:
+    // 여기서 scrollIntoView를 사용하지 않음
+    // 페이지 이동/새로고침 문제 확인을 위해
+    // 현재 화면 그대로 유지
+
 }
