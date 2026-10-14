@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-
 <html lang="ko">
 
 <head>
@@ -16,7 +15,6 @@
     =========================================== -->
     <header class="header">
         <div class="logo">
-            <span class="logo-icon">🔐</span>
             <span>OneLink</span>
         </div>
 
@@ -32,10 +30,10 @@
     <main>
 
         <!-- ======================================
-             HERO
+             HERO (첫 번째 메인 화면만 노출)
         ======================================= -->
-        <section class="hero">
-            <div class="hero-content">
+        <section class="hero hero-center">
+            <div class="hero-content text-center">
                 <span class="badge">SECURE · ONE-TIME · LINK</span>
                 <h1>
                     민감한 정보를<br>
@@ -46,34 +44,16 @@
                     일회용 보안 링크로
                     안전하게 공유할 수 있습니다.
                 </p>
-                <button type="button" id="goCreateButton" class="primary-button">
+                <a href="#" id="goCreateButton" class="primary-button hero-btn-large">
                     보안 링크 만들기
-                </button>
-            </div>
-
-            <div class="security-card">
-                <div class="card-icon">🔒</div>
-                <h3>One-Time Access</h3>
-                <p>한 번 열람하면 링크가 폐기됩니다.</p>
-                <div class="security-item">
-                    <span>🔐</span>
-                    <span>암호화</span>
-                </div>
-                <div class="security-item">
-                    <span>⏱️</span>
-                    <span>자동 만료</span>
-                </div>
-                <div class="security-item">
-                    <span>🗑️</span>
-                    <span>자동 삭제</span>
-                </div>
+                </a>
             </div>
         </section>
 
         <!-- ======================================
-             CREATE
+             CREATE (기본적으로 숨겨진 두 번째 화면)
         ======================================= -->
-        <section id="create" class="create-section">
+        <section id="create" class="create-section hidden-page">
             <div class="section-title">
                 <span class="badge">CREATE SECURE LINK</span>
                 <h2>보안 링크 만들기</h2>
@@ -114,29 +94,28 @@
 
                 <!-- 생성 버튼 -->
                 <button type="button" id="createButton" class="primary-button full">
-                    🔐 보안 링크 생성
+                    보안 링크 생성
                 </button>
             </div>
         </section>
 
         <!-- ======================================
-             RESULT MODAL (결과창 추가)
+             RESULT MODAL (결과창)
         ======================================= -->
         <div id="resultModal" class="modal-overlay hidden">
             <div class="modal-card">
                 <div class="modal-header">
-                    <span class="modal-icon">🎉</span>
-                    <h3>보안 링크가 생성되었습니다!</h3>
+                    <h3>보안 링크가 생성되었습니다</h3>
                 </div>
                 <div class="modal-body">
                     <p class="warning-text">
-                        ⚠️ <strong>주의:</strong> 설정된 조건(1회 열람 또는 시간 만료)이 지나면 링크와 데이터가 완전히 파기됩니다.
+                        <strong>주의:</strong> 설정된 조건(1회 열람 또는 시간 만료)이 지나면 링크와 데이터가 완전히 파기됩니다.
                     </p>
                     <div class="url-copy-box">
                         <input type="text" id="generatedUrl" readonly value="https://onelink.sec/v/xyz1234">
-                        <button type="button" id="copyUrlBtn" class="secondary-button">📋 복사</button>
+                        <button type="button" id="copyUrlBtn" class="secondary-button">복사</button>
                     </div>
-                    <span id="copySuccessMsg" class="copy-success hidden">✅ 클립보드에 복사되었습니다!</span>
+                    <span id="copySuccessMsg" class="copy-success hidden">클립보드에 복사되었습니다.</span>
                 </div>
                 <div class="modal-footer">
                     <button type="button" id="closeModalBtn" class="primary-button">확인</button>
@@ -160,19 +139,16 @@
 
             <div class="features">
                 <div class="feature-card">
-                    <div>🔐</div>
                     <h3>암호화</h3>
                     <p>민감한 데이터를 안전하게 보호합니다.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div>🎯</div>
                     <h3>접근 제어</h3>
                     <p>생성된 링크를 통해서만 정보에 접근할 수 있습니다.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div>🗑️</div>
                     <h3>자동 삭제</h3>
                     <p>열람 완료 또는 만료 이후 데이터를 삭제합니다.</p>
                 </div>
