@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>OneLink | 보안 정보 열람</title>
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+</head>
+
+<body>
+
+    <header class="header">
+
+        <div class="logo">
+            <span class="logo-icon">🔐</span>
+            <span>OneLink</span>
+        </div>
+
+    </header>
+
+
+    <main class="view-page">
+
+        <div class="view-card">
+
+            <div class="view-icon">
+                🔐
+            </div>
+
+            <span class="badge">
+                SECURE LINK
+            </span>
+
+            <h1>
+                보안 정보가<br>
+                준비되어 있습니다.
+            </h1>
+
+            <p class="view-description">
+                이 링크는 OneLink에서 생성된
+                일회용 보안 링크입니다.
+            </p>
+
+
+            <div class="warning-box">
+
+                <strong>
+                    ⚠️ 주의사항
+                </strong>
+
+                <p>
+                    OTP 인증에 성공하면 정보를 열람할 수 있으며,
+                    열람 후 링크는 자동으로 폐기됩니다.
+                </p>
+
+            </div>
+
+
+            <div class="link-info">
+
+                <div>
+                    <span>
+                        열람 조건
+                    </span>
+
+                    <strong id="expireInfo">
+                        확인 중...
+                    </strong>
+                </div>
+
+
+                <div>
+                    <span>
+                        링크 상태
+                    </span>
+
+                    <strong id="linkStatus">
+                        확인 중...
+                    </strong>
+                </div>
+
+            </div>
+
+
+            <!-- ================================ -->
+            <!-- OTP 인증 영역 -->
+            <!-- ================================ -->
+
+            <div
+                id="otpSection"
+                style="
+                    margin-top: 30px;
+                    text-align: left;
+                "
+            >
+
+                <label
+                    for="otpInput"
+                    style="
+                        display: block;
+                        margin-bottom: 10px;
+                        color: #303a4c;
+                        font-size: 14px;
+                        font-weight: 700;
+                    "
+                >
+                    🔑 OTP 인증번호
+                </label>
+
+                <input
+                    id="otpInput"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    maxlength="6"
+                    placeholder="6자리 인증번호를 입력하세요"
+                    style="
+                        width: 100%;
+                        padding: 15px;
+                        border: 1px solid #dce1e9;
+                        border-radius: 10px;
+                        outline: none;
+                        color: #172033;
+                        font-size: 18px;
+                        text-align: center;
+                        letter-spacing: 6px;
+                    "
+                >
+
+                <p
+                    id="otpMessage"
+                    style="
+                        margin-top: 10px;
+                        min-height: 20px;
+                        color: #dc2626;
+                        font-size: 13px;
+                        text-align: center;
+                    "
+                ></p>
+
+            </div>
+
+
+            <button
+                id="viewButton"
+                class="primary-button full"
+                type="button"
+            >
+                🔓 OTP 인증하고 정보 열람하기
+            </button>
+
+
+            <p class="security-notice">
+                OneLink · One-Time Secure Link
+            </p>
+
+        </div>
+
+    </main>
+
+
+    <script src="view.js"></script>
+
+</body>
+
+</html>
