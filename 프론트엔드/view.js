@@ -1,651 +1,274 @@
+// ==========================================
+// OneLink 수신자 열람 페이지 JavaScript
+// ==========================================
+
+const API_BASE_URL = "http://127.0.0.1:8000";
+
+// 열람 API: POST /api/links/{token}/access, body: { "otp": "123456" }
+function buildAccessUrl(token) {
+    return `${API_BASE_URL}/api/links/${encodeURIComponent(token)}/access`;
+}
+
+// 토큰 형식 검사 (영문/숫자/-/_ 8~128자)
+const TOKEN_PATTERN = /^[A-Za-z0-9_-]{8,128}$/;
+const OTP_PATTERN = /^\d{6}$/;
+
+let currentToken = null;
+let blobUrl = null;
+
 document.addEventListener("DOMContentLoaded", () => {
+    currentToken = getTokenFromUrl();
 
-    // ==========================================
-    // URL에서 token 가져오기
-    // ==========================================
-
-    const params = new URLSearchParams(
-        window.location.search
-    );
-
-    const token = params.get("token");
-
-
-    // ==========================================
-    // HTML 요소
-    // ==========================================
-
-    const expireInfo =
-        document.getElementById("expireInfo");
-
-    const linkStatus =
-        document.getElementById("linkStatus");
-
-    const viewButton =
-        document.getElementById("viewButton");
-
-    const otpInput =
-        document.getElementById("otpInput");
-
-    const otpMessage =
-        document.getElementById("otpMessage");
-
-    const otpSection =
-        document.getElementById("otpSection");
-
-
-    // ==========================================
-    // 토큰 확인
-    // ==========================================
-
-    if (!token) {
-
-        if (linkStatus) {
-            linkStatus.textContent =
-                "잘못된 링크입니다.";
-        }
-
-        if (viewButton) {
-            viewButton.disabled = true;
-        }
-
-        if (otpInput) {
-            otpInput.disabled = true;
-        }
-
+    if (!currentToken || !TOKEN_PATTERN.test(currentToken)) {
+        showError("잘못된 링크입니다", "링크 주소가 올바르지 않습니다. 전달받은 링크 전체를 다시 확인해주세요.");
         return;
     }
 
+    showState("stateOtp");
 
-    // ==========================================
-    // 기본 상태 표시
-    // ==========================================
+    const otpInput = document.getElementById("otpInput");
+    otpInput?.focus();
 
-    if (linkStatus) {
-        linkStatus.textContent =
-            "OTP 인증 필요";
-    }
+    // 숫자만, 최대 6자리
+    otpInput?.addEventListener("input", () => {
+        otpInput.value = otpInput.value.replace(/\D/g, "").slice(0, 6);
+    });
 
-    if (expireInfo) {
-        expireInfo.textContent =
-            "OTP 인증 후 1회 열람할 수 있습니다.";
-    }
-
-
-    // ==========================================
-    // OTP 입력값 숫자만 허용
-    // ==========================================
-
-    if (otpInput) {
-
-        otpInput.addEventListener(
-            "input",
-            () => {
-
-                otpInput.value =
-                    otpInput.value
-                        .replace(/\D/g, "")
-                        .slice(0, 6);
-            }
-        );
-
-
-        // Enter 키로 인증
-        otpInput.addEventListener(
-            "keydown",
-            (event) => {
-
-                if (event.key === "Enter") {
-
-                    event.preventDefault();
-
-                    openSecret();
-                }
-            }
-        );
-    }
-
-
-    // ==========================================
-    // 열람 버튼
-    // ==========================================
-
-    if (viewButton) {
-
-        viewButton.addEventListener(
-            "click",
-            openSecret
-        );
-    }
-
-
-    // ==========================================
-    // 파일 다운로드
-    // ==========================================
-
-    function downloadFile(
-        hexData,
-        fileName,
-        contentType
-    ) {
-
-        try {
-
-            // HEX → Uint8Array
-            const bytes = new Uint8Array(
-                hexData.length / 2
-            );
-
-
-            for (
-                let i = 0;
-                i < hexData.length;
-                i += 2
-            ) {
-
-                bytes[i / 2] =
-                    parseInt(
-                        hexData.substring(i, i + 2),
-                        16
-                    );
-            }
-
-
-            // Blob 생성
-            const blob = new Blob(
-                [bytes],
-                {
-                    type:
-                        contentType ||
-                        "application/octet-stream"
-                }
-            );
-
-
-            // 다운로드 URL
-            const url =
-                URL.createObjectURL(blob);
-
-
-            // 다운로드 링크 생성
-            const a =
-                document.createElement("a");
-
-            a.href = url;
-            a.download = fileName;
-
-            document.body.appendChild(a);
-
-            a.click();
-
-            a.remove();
-
-
-            // URL 정리
-            setTimeout(() => {
-
-                URL.revokeObjectURL(url);
-
-            }, 1000);
-
-
-        } catch (error) {
-
-            console.error(
-                "파일 다운로드 오류:",
-                error
-            );
-
-            throw error;
+    otpInput?.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            requestAccess();
         }
-    }
-
-
-    // ==========================================
-    // OTP 인증 및 정보 열람
-    // ==========================================
-
-    async function openSecret() {
-
-        // ======================================
-        // OTP 입력 확인
-        // ======================================
-
-        if (!otpInput) {
-            return;
-        }
-
-
-        const otp =
-            otpInput.value.trim();
-
-
-        if (!/^\d{6}$/.test(otp)) {
-
-            if (otpMessage) {
-
-                otpMessage.textContent =
-                    "⚠️ 6자리 OTP를 입력해주세요.";
-            }
-
-            otpInput.focus();
-
-            return;
-        }
-
-
-        // ======================================
-        // 로딩 상태
-        // ======================================
-
-        if (viewButton) {
-
-            viewButton.disabled = true;
-
-            viewButton.textContent =
-                "🔐 인증 중...";
-        }
-
-
-        if (otpMessage) {
-
-            otpMessage.textContent =
-                "OTP를 확인하고 있습니다...";
-        }
-
-
-        try {
-
-            // ==================================
-            // 서버에 OTP 전송
-            // ==================================
-
-            const response =
-                await fetch(
-                    `http://127.0.0.1:8000/api/links/${encodeURIComponent(token)}/access`,
-                    {
-                        method: "POST",
-
-                        headers: {
-                            "Content-Type":
-                                "application/json"
-                        },
-
-                        body: JSON.stringify({
-                            otp: otp
-                        })
-                    }
-                );
-
-
-            // ==================================
-            // 응답 데이터
-            // ==================================
-
-            let data = null;
-
-            try {
-
-                data =
-                    await response.json();
-
-            } catch (error) {
-
-                data = null;
-            }
-
-
-            // ==================================
-            // OTP 틀림
-            // ======================================
-
-            if (response.status === 401) {
-
-                if (otpMessage) {
-
-                    otpMessage.textContent =
-                        "❌ " +
-                        (
-                            data?.detail ||
-                            "OTP가 올바르지 않습니다."
-                        );
-                }
-
-
-                // 다시 입력할 수 있도록 활성화
-                if (viewButton) {
-
-                    viewButton.disabled = false;
-
-                    viewButton.textContent =
-                        "🔓 OTP 인증하고 정보 열람하기";
-                }
-
-
-                otpInput.focus();
-
-                otpInput.select();
-
-                return;
-            }
-
-
-            // ==================================
-            // OTP 5회 실패 → 잠금
-            // ======================================
-
-            if (response.status === 429) {
-
-                if (otpMessage) {
-
-                    otpMessage.textContent =
-                        "🔒 " +
-                        (
-                            data?.detail ||
-                            "OTP 입력 횟수를 초과했습니다. 링크가 잠겼습니다."
-                        );
-                }
-
-
-                // OTP 입력창 비활성화
-                otpInput.disabled = true;
-
-
-                // 버튼 비활성화
-                if (viewButton) {
-
-                    viewButton.disabled = true;
-
-                    viewButton.textContent =
-                        "🔒 링크가 잠겼습니다.";
-                }
-
-
-                return;
-            }
-
-
-            // ==================================
-            // 존재하지 않는 링크
-            // ======================================
-
-            if (response.status === 404) {
-
-                if (otpMessage) {
-
-                    otpMessage.textContent =
-                        "❌ 존재하지 않는 링크입니다.";
-                }
-
-
-                otpInput.disabled = true;
-
-
-                if (viewButton) {
-
-                    viewButton.disabled = true;
-
-                    viewButton.textContent =
-                        "사용할 수 없는 링크";
-                }
-
-
-                return;
-            }
-
-
-            // ==================================
-            // 만료된 링크
-            // ======================================
-
-            if (response.status === 410) {
-
-                if (otpMessage) {
-
-                    otpMessage.textContent =
-                        "⏰ 만료되었거나 이미 사용된 링크입니다.";
-                }
-
-
-                otpInput.disabled = true;
-
-
-                if (viewButton) {
-
-                    viewButton.disabled = true;
-
-                    viewButton.textContent =
-                        "만료된 링크";
-                }
-
-
-                return;
-            }
-
-
-            // ==================================
-            // 기타 서버 오류
-            // ======================================
-
-            if (!response.ok) {
-
-                throw new Error(
-                    data?.detail ||
-                    "서버 오류가 발생했습니다."
-                );
-            }
-
-
-            // ==================================
-            // 인증 성공
-            // ======================================
-
-            if (
-                data &&
-                data.success
-            ) {
-
-                // OTP 영역 숨기기
-                if (otpSection) {
-                    otpSection.style.display =
-                        "none";
-                }
-
-
-                // 버튼 숨기기
-                if (viewButton) {
-                    viewButton.style.display =
-                        "none";
-                }
-
-
-                // 상태 변경
-                if (linkStatus) {
-
-                    linkStatus.textContent =
-                        "OTP 인증 성공";
-                }
-
-
-                if (expireInfo) {
-
-                    expireInfo.textContent =
-                        "정보가 1회 열람되었습니다.";
-                }
-
-
-                // ==================================
-                // 파일
-                // ==================================
-
-                if (data.type === "file") {
-
-                    if (otpMessage) {
-
-                        otpMessage.textContent =
-                            "✅ OTP 인증 성공! 파일을 다운로드합니다.";
-                    }
-
-
-                    // 파일 다운로드
-                    downloadFile(
-                        data.file_data,
-                        data.file_name,
-                        data.content_type
-                    );
-
-
-                    return;
-                }
-
-
-                // ==================================
-                // 텍스트
-                // ==================================
-
-                if (data.type === "text") {
-
-                    if (otpMessage) {
-
-                        otpMessage.textContent =
-                            "✅ OTP 인증 성공!";
-                    }
-
-
-                    // 결과 영역 생성
-                    const result =
-                        document.createElement("div");
-
-                    result.className =
-                        "secret-result";
-
-
-                    // 아이콘
-                    const icon =
-                        document.createElement("div");
-
-                    icon.className =
-                        "secret-icon";
-
-                    icon.textContent =
-                        "🔓";
-
-
-                    // 제목
-                    const title =
-                        document.createElement("h2");
-
-                    title.textContent =
-                        "보안 정보";
-
-
-                    // 내용
-                    const content =
-                        document.createElement("div");
-
-                    content.className =
-                        "demo-secret";
-
-                    content.textContent =
-                        data.content;
-
-
-                    // 삭제 안내
-                    const notice =
-                        document.createElement("div");
-
-                    notice.className =
-                        "delete-notice";
-
-                    notice.textContent =
-                        "이 정보는 1회 열람 후 서버에서 삭제되었습니다.";
-
-
-                    // DOM 구성
-                    result.appendChild(icon);
-
-                    result.appendChild(title);
-
-                    result.appendChild(content);
-
-                    result.appendChild(notice);
-
-
-                    // 기존 결과 제거
-                    const oldResult =
-                        document.querySelector(
-                            ".secret-result"
-                        );
-
-                    if (oldResult) {
-                        oldResult.remove();
-                    }
-
-
-                    // 페이지에 추가
-                    const viewCard =
-                        document.querySelector(
-                            ".view-card"
-                        );
-
-                    if (viewCard) {
-
-                        viewCard.appendChild(
-                            result
-                        );
-
-                    } else {
-
-                        document.body.appendChild(
-                            result
-                        );
-                    }
-
-
-                    return;
-                }
-            }
-
-
-            // ==================================
-            // 알 수 없는 응답
-            // ==================================
-
-            throw new Error(
-                "알 수 없는 서버 응답입니다."
-            );
-
-
-        } catch (error) {
-
-            console.error(
-                "OTP 인증 오류:",
-                error
-            );
-
-
-            if (otpMessage) {
-
-                otpMessage.textContent =
-                    "❌ " +
-                    (
-                        error.message ||
-                        "오류가 발생했습니다."
-                    );
-            }
-
-
-            // 네트워크 오류 등의 경우
-            // 다시 시도할 수 있도록 활성화
-
-            if (viewButton) {
-
-                viewButton.disabled = false;
-
-                viewButton.textContent =
-                    "🔓 OTP 인증하고 정보 열람하기";
-            }
-        }
-    }
-
+    });
+
+    document.getElementById("viewButton")?.addEventListener("click", requestAccess);
+    document.getElementById("toggleMaskBtn")?.addEventListener("click", toggleMask);
+    document.getElementById("copySecretBtn")?.addEventListener("click", copySecret);
 });
+
+// 페이지를 떠날 때 화면에 남은 민감 정보 정리
+window.addEventListener("pagehide", clearSensitiveData);
+
+// ==========================================
+// 토큰 추출: view.html?token=토큰
+// ==========================================
+
+function getTokenFromUrl() {
+    const params = new URLSearchParams(location.search);
+    return params.get("token");
+}
+
+// ==========================================
+// 열람 요청
+// 페이지를 여는 것만으로는 열람되지 않고, 버튼을 눌러야 요청을 보냄
+// (메신저 링크 미리보기가 1회용 링크를 먼저 소모하는 문제 방지)
+// ==========================================
+
+async function requestAccess() {
+    const otpInput = document.getElementById("otpInput");
+    const button = document.getElementById("viewButton");
+    const otp = otpInput.value.trim();
+
+    hideOtpError();
+
+    if (!OTP_PATTERN.test(otp)) {
+        showOtpError("6자리 OTP를 입력해주세요.");
+        otpInput.focus();
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "확인 중...";
+
+    try {
+        const response = await fetch(buildAccessUrl(currentToken), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ otp })
+        });
+
+        const data = await response.json().catch(() => null);
+
+        if (!response.ok) {
+            handleErrorResponse(response.status, data);
+            return;
+        }
+
+        handleSuccess(data);
+    } catch (error) {
+        console.error("OneLink 열람 오류:", error.message);
+        showOtpError("서버에 연결할 수 없습니다. 잠시 후 다시 시도해주세요.");
+    } finally {
+        button.disabled = false;
+        button.textContent = "열람하기";
+        otpInput.value = "";
+    }
+}
+
+// ------------------------------------------
+// 성공 응답
+// - 텍스트: { success, type: "text", content }
+// - 파일:   { success, type: "file", file_data(hex), file_name, content_type }
+// ------------------------------------------
+function handleSuccess(data) {
+    if (!data?.success) {
+        showError("내용을 표시할 수 없습니다", "서버 응답이 올바르지 않습니다.");
+        return;
+    }
+
+    if (data.type === "file") {
+        try {
+            const bytes = hexToBytes(data.file_data);
+            const blob = new Blob([bytes], {
+                type: data.content_type || "application/octet-stream"
+            });
+            blobUrl = URL.createObjectURL(blob);
+            showFileResult(data.file_name || "첨부 파일", blobUrl);
+        } catch (error) {
+            console.error("파일 변환 오류:", error.message);
+            showError("파일을 열 수 없습니다", "받은 파일 데이터가 손상되었습니다.");
+        }
+        return;
+    }
+
+    if (data.type === "text" && typeof data.content === "string") {
+        showTextResult(data.content);
+        return;
+    }
+
+    showError("내용을 표시할 수 없습니다", "알 수 없는 서버 응답입니다.");
+}
+
+// ------------------------------------------
+// 오류 응답
+// ------------------------------------------
+function handleErrorResponse(status, data) {
+    const detail = typeof data?.detail === "string" ? data.detail : "";
+
+    switch (status) {
+        case 401:
+            showOtpError(detail || "OTP가 올바르지 않습니다.");
+            document.getElementById("otpInput")?.focus();
+            break;
+        case 429:
+            showError("링크가 잠겼습니다", detail || "OTP 입력 횟수를 초과했습니다. 보안을 위해 이 링크는 더 이상 열람할 수 없습니다.");
+            break;
+        case 404:
+            showError("존재하지 않는 링크입니다", "링크 주소를 다시 확인해주세요.");
+            break;
+        case 410:
+            showError("사용할 수 없는 링크입니다", "만료되었거나 이미 열람된 링크입니다. 데이터는 폐기되었습니다.");
+            break;
+        default:
+            showOtpError(detail || `서버 오류가 발생했습니다. (${status})`);
+    }
+}
+
+// HEX 문자열 → 바이트 배열
+function hexToBytes(hex) {
+    if (typeof hex !== "string" || hex.length % 2 !== 0 || /[^0-9a-fA-F]/.test(hex)) {
+        throw new Error("잘못된 파일 데이터");
+    }
+    const bytes = new Uint8Array(hex.length / 2);
+    for (let i = 0; i < hex.length; i += 2) {
+        bytes[i / 2] = parseInt(hex.substring(i, i + 2), 16);
+    }
+    return bytes;
+}
+
+// ==========================================
+// 화면 상태 전환
+// ==========================================
+
+function showState(stateId) {
+    ["stateOtp", "stateContent", "stateError"].forEach((id) => {
+        document.getElementById(id)?.classList.toggle("is-hidden", id !== stateId);
+    });
+}
+
+function showError(title, message) {
+    document.getElementById("errorTitle").textContent = title;
+    document.getElementById("errorMessage").textContent = message;
+    showState("stateError");
+}
+
+function showOtpError(message) {
+    const el = document.getElementById("otpError");
+    el.textContent = message;
+    el.classList.remove("is-hidden");
+}
+
+function hideOtpError() {
+    document.getElementById("otpError")?.classList.add("is-hidden");
+}
+
+function showTextResult(content) {
+    // textContent/value만 사용 → 받은 내용이 HTML로 실행되지 않음(XSS 방지)
+    const textarea = document.getElementById("secretContent");
+    textarea.value = content;
+    textarea.classList.add("masked");
+    document.getElementById("toggleMaskBtn").textContent = "내용 보기";
+
+    document.getElementById("textResult").classList.remove("is-hidden");
+    document.getElementById("fileResult").classList.add("is-hidden");
+    showState("stateContent");
+}
+
+function showFileResult(fileName, url) {
+    document.getElementById("fileName").textContent = fileName;
+    document.getElementById("downloadBtn").onclick = () => triggerDownload(url, fileName);
+
+    document.getElementById("fileResult").classList.remove("is-hidden");
+    document.getElementById("textResult").classList.add("is-hidden");
+    showState("stateContent");
+}
+
+// ==========================================
+// 기능
+// ==========================================
+
+function toggleMask() {
+    const textarea = document.getElementById("secretContent");
+    const masked = textarea.classList.toggle("masked");
+    document.getElementById("toggleMaskBtn").textContent = masked ? "내용 보기" : "가리기";
+}
+
+async function copySecret() {
+    const textarea = document.getElementById("secretContent");
+    const message = document.getElementById("viewCopyMsg");
+    let copied = false;
+
+    try {
+        await navigator.clipboard.writeText(textarea.value);
+        copied = true;
+    } catch {
+        textarea.focus();
+        textarea.select();
+        copied = document.execCommand("copy");
+    }
+
+    message.textContent = copied
+        ? "클립보드에 복사되었습니다."
+        : "자동 복사에 실패했습니다. 직접 선택해 복사하세요.";
+    message.classList.remove("hidden");
+}
+
+function triggerDownload(url, fileName) {
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = fileName;
+    anchor.rel = "noopener";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+}
+
+function clearSensitiveData() {
+    const textarea = document.getElementById("secretContent");
+    if (textarea) textarea.value = "";
+
+    if (blobUrl) {
+        URL.revokeObjectURL(blobUrl);
+        blobUrl = null;
+    }
+}
