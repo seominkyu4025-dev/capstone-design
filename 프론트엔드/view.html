@@ -3,171 +3,103 @@
 
 <head>
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>OneLink | 보안 정보 열람</title>
-
-    <link
-        rel="stylesheet"
-        href="style.css"
-    >
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 링크 미리보기/검색 노출 방지 -->
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>OneLink | 보안 링크 열람</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
+    <!-- ==========================================
+         HEADER
+    =========================================== -->
     <header class="header">
-
-        <div class="logo">
-            <span class="logo-icon">🔐</span>
+        <a class="logo" href="index.html">
             <span>OneLink</span>
-        </div>
-
+        </a>
     </header>
 
+    <!-- ==========================================
+         MAIN
+    =========================================== -->
+    <main class="view-section">
 
-    <main class="view-page">
-
-        <div class="view-card">
-
-            <div class="view-icon">
-                🔐
-            </div>
-
-            <span class="badge">
-                SECURE LINK
-            </span>
-
-            <h1>
-                보안 정보가<br>
-                준비되어 있습니다.
-            </h1>
-
-            <p class="view-description">
-                이 링크는 OneLink에서 생성된
-                일회용 보안 링크입니다.
-            </p>
-
-
-            <div class="warning-box">
-
-                <strong>
-                    ⚠️ 주의사항
-                </strong>
-
-                <p>
-                    OTP 인증에 성공하면 정보를 열람할 수 있으며,
-                    열람 후 링크는 자동으로 폐기됩니다.
-                </p>
-
-            </div>
-
-
-            <div class="link-info">
-
-                <div>
-                    <span>
-                        열람 조건
-                    </span>
-
-                    <strong id="expireInfo">
-                        확인 중...
-                    </strong>
-                </div>
-
-
-                <div>
-                    <span>
-                        링크 상태
-                    </span>
-
-                    <strong id="linkStatus">
-                        확인 중...
-                    </strong>
-                </div>
-
-            </div>
-
-
-            <!-- ================================ -->
-            <!-- OTP 인증 영역 -->
-            <!-- ================================ -->
-
-            <div
-                id="otpSection"
-                style="
-                    margin-top: 30px;
-                    text-align: left;
-                "
-            >
-
-                <label
-                    for="otpInput"
-                    style="
-                        display: block;
-                        margin-bottom: 10px;
-                        color: #303a4c;
-                        font-size: 14px;
-                        font-weight: 700;
-                    "
-                >
-                    🔑 OTP 인증번호
-                </label>
-
-                <input
-                    id="otpInput"
-                    type="text"
-                    inputmode="numeric"
-                    autocomplete="one-time-code"
-                    maxlength="6"
-                    placeholder="6자리 인증번호를 입력하세요"
-                    style="
-                        width: 100%;
-                        padding: 15px;
-                        border: 1px solid #dce1e9;
-                        border-radius: 10px;
-                        outline: none;
-                        color: #172033;
-                        font-size: 18px;
-                        text-align: center;
-                        letter-spacing: 6px;
-                    "
-                >
-
-                <p
-                    id="otpMessage"
-                    style="
-                        margin-top: 10px;
-                        min-height: 20px;
-                        color: #dc2626;
-                        font-size: 13px;
-                        text-align: center;
-                    "
-                ></p>
-
-            </div>
-
-
-            <button
-                id="viewButton"
-                class="primary-button full"
-                type="button"
-            >
-                🔓 OTP 인증하고 정보 열람하기
-            </button>
-
-
-            <p class="security-notice">
-                OneLink · One-Time Secure Link
-            </p>
-
+        <div class="section-title">
+            <span class="badge">SECURE VIEW</span>
+            <h2>보안 링크 열람</h2>
+            <p>전달받은 OTP를 입력하면 공유된 정보를 확인할 수 있습니다.</p>
         </div>
+
+        <!-- ======================================
+             STATE 1: OTP 입력
+        ======================================= -->
+        <section id="stateOtp" class="form-card state-card is-hidden">
+            <p class="warning-text">
+                <strong>주의:</strong> 열람하는 즉시 서버에서 데이터가 폐기됩니다.
+                지금 확인할 수 있는 환경인지 확인한 뒤 열람하세요.
+            </p>
+
+            <label class="field-label" for="otpInput">열람 OTP</label>
+            <input type="text" id="otpInput" class="text-input otp-input"
+                inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+                placeholder="전달받은 6자리 OTP">
+            <p id="otpError" class="inline-error is-hidden" role="alert"></p>
+
+            <button type="button" id="viewButton" class="primary-button full">
+                열람하기
+            </button>
+        </section>
+
+        <!-- ======================================
+             STATE 2: 열람 성공
+        ======================================= -->
+        <section id="stateContent" class="form-card state-card is-hidden">
+            <h3 class="state-title">공유된 정보</h3>
+
+            <!-- 텍스트 -->
+            <div id="textResult" class="is-hidden">
+                <textarea id="secretContent" class="secret-output masked" readonly></textarea>
+                <div class="result-actions">
+                    <button type="button" id="toggleMaskBtn" class="secondary-button block">내용 보기</button>
+                    <button type="button" id="copySecretBtn" class="secondary-button block">복사</button>
+                </div>
+            </div>
+
+            <!-- 파일 -->
+            <div id="fileResult" class="file-result is-hidden">
+                <p class="file-name" id="fileName">파일</p>
+                <button type="button" id="downloadBtn" class="primary-button">파일 다운로드</button>
+            </div>
+
+            <span id="viewCopyMsg" class="copy-success hidden" role="status"></span>
+
+            <p class="notice-destroyed">
+                이 정보는 서버에서 삭제되었습니다. 이 창을 닫거나 새로고침하면 다시 볼 수 없습니다.
+            </p>
+        </section>
+
+        <!-- ======================================
+             STATE 3: 오류 / 만료
+        ======================================= -->
+        <section id="stateError" class="form-card state-card is-hidden">
+            <h3 id="errorTitle" class="state-title danger">열람할 수 없는 링크입니다</h3>
+            <p id="errorMessage" class="state-message">
+                링크가 만료되었거나 이미 열람되었습니다.
+            </p>
+            <a href="index.html" class="primary-button">새 보안 링크 만들기</a>
+        </section>
 
     </main>
 
+    <!-- ==========================================
+         FOOTER
+    =========================================== -->
+    <footer>
+        <p>© 2026 OneLink · Secure One-Time Link Sharing Service</p>
+    </footer>
 
     <script src="view.js"></script>
 
