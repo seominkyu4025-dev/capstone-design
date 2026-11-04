@@ -14,7 +14,7 @@
          HEADER
     =========================================== -->
     <header class="header">
-        <div class="logo">
+        <div class="logo" title="메인으로">
             <span>OneLink</span>
         </div>
 
@@ -30,7 +30,7 @@
     <main>
 
         <!-- ======================================
-             HERO (첫 번째 메인 화면만 노출)
+             HERO (첫 번째 메인 화면)
         ======================================= -->
         <section class="hero hero-center">
             <div class="hero-content text-center">
@@ -69,7 +69,7 @@
                 <label for="file">파일 첨부</label>
                 <div class="file-box">
                     <input type="file" id="file">
-                    <p>중요한 파일을 선택하세요.</p>
+                    <p>중요한 파일을 선택하세요. (텍스트와 파일 중 하나만)</p>
                 </div>
 
                 <!-- 열람 조건 -->
@@ -102,21 +102,39 @@
         <!-- ======================================
              RESULT MODAL (결과창)
         ======================================= -->
-        <div id="resultModal" class="modal-overlay hidden">
+        <div id="resultModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
             <div class="modal-card">
                 <div class="modal-header">
-                    <h3>보안 링크가 생성되었습니다</h3>
+                    <h3 id="resultTitle">보안 링크가 생성되었습니다</h3>
+                    <p class="modal-item">공유 대상: <span id="resultItemName">보안 정보</span></p>
                 </div>
+
                 <div class="modal-body">
                     <p class="warning-text">
                         <strong>주의:</strong> 설정된 조건(1회 열람 또는 시간 만료)이 지나면 링크와 데이터가 완전히 파기됩니다.
+                        이 창을 닫으면 링크와 OTP를 다시 볼 수 없습니다.
                     </p>
+
+                    <label class="field-label" for="generatedUrl">보안 링크</label>
                     <div class="url-copy-box">
-                        <input type="text" id="generatedUrl" readonly value="https://onelink.sec/v/xyz1234">
+                        <input type="text" id="generatedUrl" readonly>
                         <button type="button" id="copyUrlBtn" class="secondary-button">복사</button>
                     </div>
-                    <span id="copySuccessMsg" class="copy-success hidden">클립보드에 복사되었습니다.</span>
+
+                    <div id="otpBox" class="is-hidden">
+                        <label class="field-label" for="generatedOtp">
+                            열람 OTP <span class="field-hint">링크와 다른 경로(예: 문자)로 전달하세요</span>
+                        </label>
+                        <div class="url-copy-box">
+                            <input type="text" id="generatedOtp" class="otp-input" readonly inputmode="numeric">
+                            <button type="button" id="copyOtpBtn" class="secondary-button">복사</button>
+                        </div>
+                    </div>
+
+                    <p id="expireNotice" class="expire-notice"></p>
+                    <span id="copySuccessMsg" class="copy-success hidden" role="status"></span>
                 </div>
+
                 <div class="modal-footer">
                     <button type="button" id="closeModalBtn" class="primary-button">확인</button>
                 </div>
@@ -145,7 +163,7 @@
 
                 <div class="feature-card">
                     <h3>접근 제어</h3>
-                    <p>생성된 링크를 통해서만 정보에 접근할 수 있습니다.</p>
+                    <p>생성된 링크와 OTP를 통해서만 정보에 접근할 수 있습니다.</p>
                 </div>
 
                 <div class="feature-card">
