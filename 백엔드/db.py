@@ -47,3 +47,4 @@ def init_db() -> None:
         raise
     finally:
         conn.close()
+

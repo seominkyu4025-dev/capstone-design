@@ -37,4 +37,4 @@
   - Flask 기반 최소 서버 구동 환경 세팅 및 라우팅 뼈대 작성
   - SQLite 데이터베이스 설계 및 수동 트랜잭션 제어를 위한 연결(`isolation_level=None`) 옵션 설정
   - `secrets` 테이블 구조(`id`, `token`, `encrypted_text`, `file_path`, `created_at`, `expires_at`, `accessed`, `access_count`) 초기화 모듈(`db.py`) 작성
-
+ 
