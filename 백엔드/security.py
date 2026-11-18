@@ -45,4 +45,4 @@ def encrypt_file(file_bytes: bytes) -> bytes:
 
 
 def decrypt_file(encrypted_bytes: bytes) -> bytes:
-    return fernet.decrypt(encrypted_bytes)
+    return fernet.decrypt(encrypted_bytes) 

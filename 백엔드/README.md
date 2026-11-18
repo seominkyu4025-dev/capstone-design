@@ -9,7 +9,7 @@
 - `requirements.txt`: 백엔드 구동에 필요한 핵심 파이썬 패키지 목록(`flask`, `cryptography`, `python-dotenv` 등)
 - `.env` (gitignore 적용): DB 연결 정보 및 대칭키 암호화를 위한 `ENCRYPTION_KEY` 환경변수 보관 파일 
 - `uploads/` (gitignore 적용): 클라이언트로부터 전달받은 원본 파일이 Fernet으로 암호화되어 임시 저장되는 폴더
-
+ 
 ## 🗓️ 작업 현황
 
 **11월 17일 작업 내역**
@@ -37,3 +37,4 @@
   - Flask 기반 최소 서버 구동 환경 세팅 및 라우팅 뼈대 작성
   - SQLite 데이터베이스 설계 및 수동 트랜잭션 제어를 위한 연결(`isolation_level=None`) 옵션 설정
   - `secrets` 테이블 구조(`id`, `token`, `encrypted_text`, `file_path`, `created_at`, `expires_at`, `accessed`, `access_count`) 초기화 모듈(`db.py`) 작성
+

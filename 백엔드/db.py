@@ -16,7 +16,7 @@ def get_db_connection() -> sqlite3.Connection:
     conn.row_factory = sqlite3.Row
     return conn
 
-
+  
 def init_db() -> None:
     """
     서버 시작 시 secrets 테이블이 없으면 생성합니다.
