@@ -54,6 +54,7 @@ async def lifespan(app: FastAPI):
     global _cleanup_task
 
     # 서버 시작 시 만료 데이터 정리
+    await asyncio.to_thread(ensure_schema)    
     await asyncio.to_thread(cleanup_expired_links)
     _cleanup_task = asyncio.create_task(expired_cleanup_loop())
 
@@ -95,6 +96,7 @@ app.add_middleware(
 class LinkCreate(BaseModel):
     content: str
     expire_minutes: int = Field(default=60, ge=1, le=10080)
+    one_time: bool = True
 
 
 class OTPVerify(BaseModel):
@@ -108,6 +110,39 @@ class OTPVerify(BaseModel):
 def get_connection():
     return psycopg.connect(DATABASE_URL)
 
+def ensure_schema():
+    conn = get_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                CREATE TABLE IF NOT EXISTS links (
+                    id SERIAL PRIMARY KEY,
+                    token TEXT UNIQUE NOT NULL,
+                    content TEXT,
+                    created_at TIMESTAMP NOT NULL,
+                    expires_at TIMESTAMP NOT NULL,
+                    viewed BOOLEAN NOT NULL DEFAULT FALSE,
+                    file_path TEXT,
+                    file_name TEXT,
+                    file_size BIGINT,
+                    content_type TEXT,
+                    otp_hash TEXT NOT NULL,
+                    otp_attempts INTEGER NOT NULL DEFAULT 0,
+                    otp_locked BOOLEAN NOT NULL DEFAULT FALSE,
+                    one_time BOOLEAN NOT NULL DEFAULT TRUE
+                )
+                """
+            )
+            cur.execute(
+                """
+                ALTER TABLE links
+                ADD COLUMN IF NOT EXISTS one_time BOOLEAN NOT NULL DEFAULT TRUE
+                """
+            )
+        conn.commit()
+    finally:
+        conn.close()
 
 def generate_otp():
     return f"{secrets.randbelow(1_000_000):06d}"
@@ -315,12 +350,12 @@ def create_link(data: LinkCreate):
                 """
                 INSERT INTO links
                     (token, content, created_at, expires_at, viewed,
-                     otp_hash, otp_attempts, otp_locked)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                     otp_hash, otp_attempts, otp_locked, one_time)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """,
                 (
                     token, encrypted_content, created_at, expires_at,
-                    False, otp_hash, 0, False,
+                    False, otp_hash, 0, False, data.one_time,
                 ),
             )
         conn.commit()
@@ -344,7 +379,8 @@ def create_link(data: LinkCreate):
 @app.post("/api/files")
 async def create_file_link(
     file: UploadFile = File(...),
-    expire_minutes: int = Form(1, ge=1, le=10080),
+    expire_minutes: int = Form(60, ge=1, le=10080),
+    one_time: bool = Form(True),
 ):
     if not file.filename:
         raise HTTPException(status_code=400, detail="파일이 선택되지 않았습니다.")
@@ -399,13 +435,13 @@ async def create_file_link(
                 INSERT INTO links
                     (token, content, created_at, expires_at, viewed,
                      file_path, file_name, file_size, content_type,
-                     otp_hash, otp_attempts, otp_locked)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                     otp_hash, otp_attempts, otp_locked, one_time)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """,
                 (
                     token, None, created_at, expires_at, False,
                     str(file_path), original_filename, len(file_data),
-                    file.content_type, otp_hash, 0, False,
+                    file.content_type, otp_hash, 0, False, one_time,
                 ),
             )
         conn.commit()
@@ -459,7 +495,7 @@ def access_link(token: str, data: OTPVerify):
                 """
                 SELECT id, content, expires_at, viewed, file_path,
                        file_name, file_size, content_type,
-                       otp_hash, otp_attempts, otp_locked
+                       otp_hash, otp_attempts, otp_locked, one_time
                 FROM links
                 WHERE token = %s
                 FOR UPDATE
@@ -475,7 +511,7 @@ def access_link(token: str, data: OTPVerify):
             (
                 link_id, encrypted_content, expires_at, viewed, file_path,
                 file_name, file_size, content_type, otp_hash, otp_attempts,
-                otp_locked,
+                otp_locked, one_time,
             ) = link
 
             if otp_locked:
@@ -553,13 +589,16 @@ def access_link(token: str, data: OTPVerify):
                         detail="파일 복호화에 실패했습니다. 암호화 키 설정을 확인해 주세요.",
                     )
 
-                cur.execute("DELETE FROM links WHERE id = %s", (link_id,))
-                conn.commit()
+                if one_time:
+                    cur.execute("DELETE FROM links WHERE id = %s", (link_id,))
+                    conn.commit()
 
-                try:
-                    path.unlink(missing_ok=True)
-                except OSError as error:
-                    print(f"열람 후 파일 삭제 실패: {path} / {error}")
+                    try:
+                        path.unlink(missing_ok=True)
+                    except OSError as error:
+                        print(f"열람 후 파일 삭제 실패: {path} / {error}")
+                else:
+                    conn.commit()
 
                 return {
                     "success": True,
@@ -572,7 +611,8 @@ def access_link(token: str, data: OTPVerify):
 
             # 텍스트 열람
             decrypted_content = decrypt_content(encrypted_content)
-            cur.execute("DELETE FROM links WHERE id = %s", (link_id,))
+            if one_time:
+                cur.execute("DELETE FROM links WHERE id = %s", (link_id,))
             conn.commit()
 
             return {
