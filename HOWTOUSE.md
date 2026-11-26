@@ -155,7 +155,7 @@ git pull origin main
 ### 작업 브랜치 생성
 
 ```bash
-git switch -c sxvln
+git switch -c 브랜치명
 ```
 
 ### 변경 사항 확인
@@ -204,7 +204,7 @@ git push
 
 ```text
 main
-  └── sxvln
+  └── 개인 작업 브랜치
        ├── 코드 작성
        ├── 테스트
        ├── Commit
