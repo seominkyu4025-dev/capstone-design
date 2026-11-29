@@ -16,7 +16,7 @@ from pathlib import Path
 
 from 백엔드.crypto import encrypt_content, decrypt_content, fernet
 
-
+FRONTEND_VIEW_URL = os.getenv("FRONTEND_VIEW_URL", "http://127.0.0.1:5500/view.html")
 # ============================================================
 # 환경 설정
 # ============================================================
@@ -364,11 +364,10 @@ def create_link(data: LinkCreate):
 
     return {
         "success": True,
-        "type": "text",
         "token": token,
-        "link": f"{FRONTEND_VIEW_URL}?token={token}",
         "otp": otp,
-        "expires_at": expires_at,
+        "link": f"{FRONTEND_VIEW_URL}?token={token}",
+        "expires_at": expires_at.isoformat(),
     }
 
 
@@ -461,14 +460,10 @@ async def create_file_link(
 
     return {
         "success": True,
-        "type": "file",
         "token": token,
-        "file_name": original_filename,
-        "file_size": len(file_data),
-        "content_type": file.content_type,
-        "link": f"{FRONTEND_VIEW_URL}?token={token}",
         "otp": otp,
-        "expires_at": expires_at,
+        "link": f"{FRONTEND_VIEW_URL}?token={token}",
+        "expires_at": expires_at.isoformat(),
     }
 
 
