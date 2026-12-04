@@ -16,7 +16,23 @@ from pathlib import Path
 
 from 백엔드.crypto import encrypt_content, decrypt_content, fernet
 
+from pathlib import Path
+
+ALLOWED_EXTENSIONS = {
+    # 문서
+    ".pdf", ".txt", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".hwp", ".hwpx", ".csv",
+    # 이미지
+    ".png", ".jpg", ".jpeg", ".gif", ".webp",
+    # 압축
+    ".zip", ".7z",
+}
+
 FRONTEND_VIEW_URL = os.getenv("FRONTEND_VIEW_URL", "http://127.0.0.1:5500/view.html")
+raw_origins = os.getenv(
+    "CORS_ORIGINS",
+    "http://127.0.0.1:5500,http://localhost:5500"
+)
+CORS_ORIGINS = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
 # ============================================================
 # 환경 설정
 # ============================================================
@@ -79,10 +95,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://127.0.0.1:5500",
-        "http://localhost:5500",
-    ],
+    allow_origins=CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -381,6 +394,13 @@ async def create_file_link(
     expire_minutes: int = Form(60, ge=1, le=10080),
     one_time: bool = Form(True),
 ):
+    ext = Path(file.filename or "").suffix.lower()
+    if ext not in ALLOWED_EXTENSIONS:
+        allowed_str = ", ".join(sorted(ALLOWED_EXTENSIONS))
+        raise HTTPException(
+            status_code=400,
+            detail=f"허용되지 않는 파일 형식입니다. (허용 확장자: {allowed_str})",
+        )
     if not file.filename:
         raise HTTPException(status_code=400, detail="파일이 선택되지 않았습니다.")
 
