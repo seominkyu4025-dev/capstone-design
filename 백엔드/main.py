@@ -14,7 +14,7 @@ import zipfile
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from 백엔드.crypto import encrypt_content, decrypt_content, fernet
+from crypto import encrypt_content, decrypt_content, fernet
 
 
 # ============================================================
