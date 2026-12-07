@@ -302,6 +302,37 @@ textarea:focus {
     color: var(--accent-neon);
 }
 
+<<<<<<< HEAD
+=======
+/* 폐기 조건 안내 (생성 폼) */
+.field-title {
+    margin-top: 1.8rem;
+    margin-bottom: 0.6rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+}
+
+.policy-box {
+    background: rgba(0, 255, 135, 0.06);
+    border: 1px solid var(--border-glow);
+    border-left: 3px solid var(--accent-neon);
+    padding: 1.1rem 1.2rem;
+    border-radius: var(--radius-md);
+}
+
+.policy-box strong {
+    display: block;
+    color: var(--accent-neon);
+    margin-bottom: 0.3rem;
+}
+
+.policy-box span {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+>>>>>>> origin/main
 /* ==========================================
    RESULT MODAL
 =========================================== */
